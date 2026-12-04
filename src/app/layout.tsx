@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Heebo } from "next/font/google";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
+import VisitTracker from "@/components/VisitTracker";
 import "./globals.css";
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, KEYWORDS, PHONE_E164, SITE_NAME, SITE_URL } from "@/lib/site";
 
@@ -135,6 +136,7 @@ function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
 gtag('config', '${GTAG_ID}');`}
         </Script>
+        <VisitTracker />
         {process.env.VERCEL === "1" && <Analytics />}
       </body>
     </html>

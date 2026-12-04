@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { saveLead, storeConfigured, type LeadContext } from "@/lib/leads-store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Lead intake. Delivery channels, all optional and used together when set:
+ * Lead intake. Every lead is saved to the site's private Blob store and shown
+ * in /admin. Optional extra channels, used together when set:
  *  - RESEND_API_KEY + CONTACT_TO_EMAIL: email via Resend (CONTACT_FROM_EMAIL optional)
  *  - LEADS_WEBHOOK_URL: JSON POST to Make / Zapier / n8n / Google Sheets webhook
  * Every lead is also written to the function log as a last-resort record.
@@ -35,6 +37,67 @@ const clean = (v: unknown, max: number) => String(v ?? "").replace(/[\u0000-\u00
 
 function escapeHtml(s: string) {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] as string));
+}
+
+function parseUA(ua: string) {
+  const device = /iPad|Tablet/i.test(ua) ? "טאבלט" : /Mobi|Android|iPhone/i.test(ua) ? "נייד" : "מחשב";
+  const os = /iPhone|iPad|iOS/i.test(ua)
+    ? "iOS"
+    : /Android/i.test(ua)
+      ? "Android"
+      : /Windows/i.test(ua)
+        ? "Windows"
+        : /Mac OS X|Macintosh/i.test(ua)
+          ? "macOS"
+          : /Linux/i.test(ua)
+            ? "Linux"
+            : "";
+  const browser = /Edg\//.test(ua)
+    ? "Edge"
+    : /SamsungBrowser/.test(ua)
+      ? "Samsung"
+      : /Chrome\//.test(ua) && !/Chromium/.test(ua)
+        ? "Chrome"
+        : /Firefox\//.test(ua)
+          ? "Firefox"
+          : /Safari\//.test(ua)
+            ? "Safari"
+            : "";
+  return { device, os, browser };
+}
+
+function buildContext(raw: unknown, req: NextRequest, ip: string): LeadContext {
+  const c = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const s = (v: unknown, max = 300) => clean(v, max) || undefined;
+  const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.round(v) : undefined);
+  const decode = (v: string | null) => {
+    if (!v) return undefined;
+    try {
+      return decodeURIComponent(v);
+    } catch {
+      return v;
+    }
+  };
+  return {
+    landing: s(c.landing),
+    page: s(c.page),
+    referrer: s(c.referrer),
+    utmSource: s(c.utmSource, 100),
+    utmMedium: s(c.utmMedium, 100),
+    utmCampaign: s(c.utmCampaign, 150),
+    utmTerm: s(c.utmTerm, 150),
+    utmContent: s(c.utmContent, 150),
+    gclid: s(c.gclid, 200),
+    pages: n(c.pages),
+    paths: Array.isArray(c.paths) ? c.paths.slice(-15).map((p) => clean(p, 120)).filter(Boolean) : undefined,
+    secondsOnSite: n(c.secondsOnSite),
+    lang: s(c.lang, 20),
+    ...parseUA(req.headers.get("user-agent") || ""),
+    country: req.headers.get("x-vercel-ip-country") || undefined,
+    region: req.headers.get("x-vercel-ip-country-region") || undefined,
+    city: decode(req.headers.get("x-vercel-ip-city")),
+    ip,
+  };
 }
 
 async function sendEmail(lead: Lead): Promise<boolean> {
@@ -116,6 +179,17 @@ export async function POST(req: NextRequest) {
 
   console.info("[contact] new lead", JSON.stringify({ ...lead, ip }));
 
-  const [emailed, hooked] = await Promise.all([sendEmail(lead), sendWebhook(lead)]);
-  return NextResponse.json({ ok: true, delivered: emailed || hooked });
+  const saveToStore = async () => {
+    if (!storeConfigured()) return false;
+    try {
+      await saveLead({ ...lead, ctx: buildContext(raw.ctx, req, ip) });
+      return true;
+    } catch (err) {
+      console.error("[contact] store error", err);
+      return false;
+    }
+  };
+
+  const [saved, emailed, hooked] = await Promise.all([saveToStore(), sendEmail(lead), sendWebhook(lead)]);
+  return NextResponse.json({ ok: true, delivered: saved || emailed || hooked });
 }

@@ -1,0 +1,13 @@
+"use client";
+
+import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { recordPageView } from "@/lib/visit-context";
+
+export default function VisitTracker() {
+  const pathname = usePathname();
+  useEffect(() => {
+    if (pathname && !pathname.startsWith("/admin")) recordPageView(pathname);
+  }, [pathname]);
+  return null;
+}

@@ -5,6 +5,7 @@ import { useInView } from "react-intersection-observer";
 import { useState } from "react";
 import { Phone, MessageSquare, Send, CheckCircle, Zap, MapPin, ShieldCheck } from "lucide-react";
 import { trackLead } from "@/lib/analytics";
+import { getVisitContext } from "@/lib/visit-context";
 
 const businessTypes = [
   "מסעדה / קפה", "קליניקה / רפואה", "נדל\"ן", "עורך דין / רו\"ח",
@@ -41,7 +42,7 @@ export default function Contact() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, source: "website-form" }),
+        body: JSON.stringify({ ...form, source: "website-form", ctx: getVisitContext() }),
       });
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; delivered?: boolean; error?: string };
       if (!res.ok || !data.ok) {
