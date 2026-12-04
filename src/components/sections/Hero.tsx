@@ -2,10 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
+import dynamic from "next/dynamic";
+import IdleMount from "@/components/hero/IdleMount";
 import {
   Phone, Play, ChevronDown, Sparkles, Zap, Bot, CheckCircle,
   Database, MessageSquare, Calendar, Plug, Lock, Workflow,
 } from "lucide-react";
+
+// three.js cube field: separate lazy chunk, client-only, mounted after load + idle.
+const CubeField = dynamic(() => import("@/components/hero/CubeField"), { ssr: false });
 
 const PARTICLE_COUNT = 32;
 
@@ -211,6 +216,7 @@ export default function Hero() {
     <section className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-[#030712]">
       <div className="absolute inset-0 bg-hero-gradient opacity-60" />
       <div className="absolute inset-0 grid-bg" />
+      <IdleMount><CubeField /></IdleMount>
       <ParticleCanvas />
       <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-blue-900/15 rounded-full blur-[140px] pointer-events-none" />
       <div className="absolute top-1/4 right-1/4 w-[350px] h-[350px] bg-violet-900/15 rounded-full blur-[90px] pointer-events-none" />
