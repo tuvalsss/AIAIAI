@@ -11,10 +11,10 @@ import { useAbout } from "@/components/layout/AboutContext";
 
 const navLinks = [
   { label: "בית", href: "/" },
-  { label: "שירותים", href: "#services" },
-  { label: "חיבורים ואבטחה", href: "#integrations" },
+  { label: "שירותים", href: "/services" },
+  { label: "לפי תחום", href: "/industries" },
   { label: "דמו", href: "#demo" },
-  { label: "למה אנחנו", href: "#why-us" },
+  { label: "מחשבון חיסכון", href: "/calculator" },
   { label: "לקוחות", href: "#testimonials" },
   { label: "צור קשר", href: "#contact" },
 ];
@@ -143,7 +143,9 @@ export default function Navbar() {
       } else {
         router.push(`/${href}`);
       }
+      return;
     }
+    router.push(href);
   };
 
   return (

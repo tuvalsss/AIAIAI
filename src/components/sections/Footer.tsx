@@ -11,15 +11,19 @@ type FooterLink = { label: string; href: string; internal: boolean; isAbout?: bo
 
 const footerLinks: Record<string, FooterLink[]> = {
   "שירותים": [
-    { label: "בוט WhatsApp", href: "#services", internal: true },
-    { label: "חיבורי API ו-MCP", href: "#services", internal: true },
-    { label: "חיבור למסד נתונים", href: "#services", internal: true },
-    { label: "אוטומציות", href: "#services", internal: true },
-    { label: "חיבורים ואבטחה", href: "#integrations", internal: true },
+    { label: "בוט WhatsApp לעסק", href: "/services/whatsapp-bot", internal: false },
+    { label: "מענה טלפוני AI", href: "/services/ai-voice-agent", internal: false },
+    { label: "בניית אתרים ודפי נחיתה", href: "/services/website-development", internal: false },
+    { label: "אפליקציות ומערכות ניהול", href: "/services/app-development", internal: false },
+    { label: "פיתוח משחקים", href: "/services/game-development", internal: false },
+    { label: "חיבורי API ו-MCP", href: "/services/api-mcp", internal: false },
+    { label: "אוטומציות", href: "/services/business-automation", internal: false },
+    { label: "כל השירותים", href: "/services", internal: false },
   ],
   "חברה": [
     { label: "אודות", href: "", internal: false, isAbout: true },
     { label: "לקוחות", href: "#testimonials", internal: true },
+    { label: "פתרונות לפי תחום", href: "/industries", internal: false },
     { label: "דמו", href: "#demo", internal: true },
     { label: "צור קשר", href: "#contact", internal: true },
   ],
@@ -27,7 +31,9 @@ const footerLinks: Record<string, FooterLink[]> = {
     { label: "מדריך AI לעסקים", href: "/guide", internal: false },
     { label: "בלוג", href: "/blog", internal: false },
     { label: "שאלות נפוצות", href: "/faq", internal: false },
+    { label: "מחשבון חיסכון", href: "/calculator", internal: false },
     { label: "פרטיות", href: "/privacy", internal: false },
+    { label: "הצהרת נגישות", href: "/accessibility", internal: false },
   ],
 };
 

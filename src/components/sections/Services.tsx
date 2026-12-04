@@ -9,6 +9,7 @@ import {
   CheckCircle, Clock, Plug, FileSearch, Lock, Server,
 } from "lucide-react";
 import Modal from "@/components/ui/Modal";
+import Link from "next/link";
 
 type Service = {
   icon: React.ElementType;
@@ -380,6 +381,23 @@ export default function Services() {
               <div className={`absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r ${service.color} opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
             </motion.article>
           ))}
+        </div>
+
+        <div className="mb-8 flex flex-wrap items-center justify-center gap-2">
+          <span className="text-sm text-slate-400 ml-1">עוד שירותים:</span>
+          {[
+            ["מענה טלפוני AI", "/services/ai-voice-agent"],
+            ["בניית אתרים ודפי נחיתה", "/services/website-development"],
+            ["אפליקציות ומערכות ניהול", "/services/app-development"],
+            ["פיתוח משחקים", "/services/game-development"],
+          ].map(([label, href]) => (
+            <Link key={href} href={href} className="px-4 py-2 rounded-xl border border-white/10 text-sm text-slate-200 hover:border-cyan-500/40 hover:text-white transition-colors">
+              {label}
+            </Link>
+          ))}
+          <Link href="/services" className="px-4 py-2 text-sm font-semibold text-cyan-400 hover:text-cyan-300">
+            כל השירותים ←
+          </Link>
         </div>
 
         <motion.div

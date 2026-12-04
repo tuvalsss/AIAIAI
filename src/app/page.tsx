@@ -6,6 +6,7 @@ import Demo from "@/components/sections/Demo";
 import WhyUs from "@/components/sections/WhyUs";
 import Testimonials from "@/components/sections/Testimonials";
 import Contact from "@/components/sections/Contact";
+import ClientsStrip from "@/components/sections/ClientsStrip";
 import Footer from "@/components/sections/Footer";
 import ClientOnlyComponents from "@/components/ClientOnlyComponents";
 import { AboutProvider } from "@/components/layout/AboutContext";
@@ -17,6 +18,7 @@ export default function HomePage() {
       <Navbar />
       <main id="main-content">
         <Hero />
+        <ClientsStrip />
         <Services />
         <Integrations />
         <Demo />
