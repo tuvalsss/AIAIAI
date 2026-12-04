@@ -23,7 +23,6 @@ export interface CubeTier {
   antialias: boolean;
   /** Touch-first device: no mouse parallax, slightly dimmer logo. */
   touch: boolean;
-  noAdapt?: boolean; // TEMP-DEBUG
 }
 
 // ─── Palette (display-space RGB) ──────────────────────────────────────────
@@ -312,6 +311,7 @@ export class CubeEngine {
       this.layoutLogo();
     });
 
+    this.pageVisible = !document.hidden;
     this.measure(true);
 
     this.io = new IntersectionObserver(
@@ -337,7 +337,6 @@ export class CubeEngine {
     window.addEventListener("scroll", this.onScroll, { passive: true });
     this.onScroll();
     this.updateRunning();
-    (window as unknown as Record<string, unknown>).__cubeDebug = this; // TEMP-DEBUG
   }
 
   // ─── Lifecycle ──────────────────────────────────────────────────────────
@@ -729,7 +728,8 @@ export class CubeEngine {
 
   /** Drop resolution, then instance count, if the device can't keep up. */
   private adapt(rawDt: number) {
-    if (this.tier.noAdapt || this.time - this.introStart < 2.5 || this.perfChecks >= 2) return;
+    // Never re-layout mid-logo: only sample frame times while the floor is "just drumming".
+    if (this.time - this.introStart < 2.5 || this.perfChecks >= 2 || this.logoStart >= 0) return;
     this.perfFrames++;
     this.perfTime += rawDt;
     if (this.perfFrames < 90) return;
@@ -770,7 +770,7 @@ export class CubeEngine {
       const oy = center ? Math.round(cv * 0.3) : this.vMin + Math.random() * (this.vMax - this.vMin) * 0.7;
       this.waves.push({
         radial: true, ox, oy, dx: 0, dy: 0, t0: this.time,
-        speed: center ? 11 : 9, amp: center ? 0.75 : 0.5, len: center ? 3.6 : 2.8,
+        speed: center ? 11 : 9, amp: center ? 0.62 : 0.5, len: center ? 3.6 : 2.8,
         maxD: halfDiag * 2.2, color,
       });
     }
@@ -825,7 +825,7 @@ export class CubeEngine {
           this.lastMoveAt = t;
           const moved = Math.hypot(this.pointerU - this.lastRippleU, this.pointerV - this.lastRippleV);
           if (this.pointerPress || (moved > 1.6 && t - this.lastRippleAt > 0.09)) {
-            this.ripples.push({ u: this.pointerU, v: this.pointerV, t0: t, amp: this.pointerPress ? 1.5 : 0.6 });
+            this.ripples.push({ u: this.pointerU, v: this.pointerV, t0: t, amp: this.pointerPress ? 1.15 : 0.45 });
             if (this.ripples.length > 10) this.ripples.shift();
             this.lastRippleU = this.pointerU;
             this.lastRippleV = this.pointerV;
@@ -889,8 +889,8 @@ export class CubeEngine {
     const lc = this.logoCenter;
     const logoW = this.logoWidth;
     const uRange = Math.max(1, this.uMax - this.uMin);
-    const hoverAmp = this.hover * 1.25;
-    const sigma2 = 2 * 2.3 * 2.3;
+    const hoverAmp = this.hover * 0.85;
+    const sigma2 = 2 * 1.9 * 1.9;
     const springK = 140, springC = 9;
     const floorScale = cell * 0.84;
     const logoDim = this.tier.touch ? 0.75 : 1;
@@ -952,7 +952,7 @@ export class CubeEngine {
       }
       const lift = this.lift[i];
       if (lift > 0.02) {
-        const g = Math.min(lift, 1.6) * 0.55;
+        const g = Math.min(lift, 1.4) * 0.42;
         gr += NEON[0] * g; gg += NEON[1] * g; gb += NEON[2] * g;
       }
 
@@ -1026,7 +1026,7 @@ export class CubeEngine {
           const dist = e * (4 + r2 * 9) * cell;
           px += this.shatter[i3] * dist; py += this.shatter[i3 + 1] * dist; pz += this.shatter[i3 + 2] * dist;
           spin += e * (3 + r3 * 6);
-          const g = e * 0.5;
+          const g = e * 0.3;
           gr += VIOLET[0] * g * r0; gg += VIOLET[1] * g * r0; gb += VIOLET[2] * g * r0;
           gr += CYAN[0] * g * (1 - r0); gg += CYAN[1] * g * (1 - r0); gb += CYAN[2] * g * (1 - r0);
         }

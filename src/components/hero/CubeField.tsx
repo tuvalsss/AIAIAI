@@ -44,9 +44,7 @@ export default function CubeField() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !webglAvailable()) return;
     let engine: CubeEngine | null = null;
     try {
-      const tier = pickTier();
-      if (location.search.includes("cubes=full")) tier.noAdapt = true; // TEMP-DEBUG
-      engine = new CubeEngine(host, tier, () => setReady(true));
+      engine = new CubeEngine(host, pickTier(), () => setReady(true));
     } catch {
       engine = null;
     }
@@ -73,7 +71,7 @@ export default function CubeField() {
         className="absolute inset-0 lg:hidden"
         style={{
           background:
-            "radial-gradient(ellipse 90% 55% at 60% 58%, rgba(3,7,18,0.6) 0%, rgba(3,7,18,0.38) 70%, rgba(3,7,18,0.25) 100%)",
+            "radial-gradient(ellipse 90% 55% at 60% 58%, rgba(3,7,18,0.48) 0%, rgba(3,7,18,0.3) 70%, rgba(3,7,18,0.18) 100%)",
         }}
       />
       <div
