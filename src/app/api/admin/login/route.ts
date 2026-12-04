@@ -10,6 +10,7 @@ import {
   recordFailedLogin,
   sessionCookieOptions,
 } from "@/lib/admin-auth";
+import { clientIp, sameOrigin } from "@/lib/request-guard";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,7 +20,8 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "anon";
+  if (!sameOrigin(req)) return NextResponse.json({ ok: false, error: "forbidden" }, { status: 403 });
+  const ip = clientIp(req);
   if (!adminConfigured()) return NextResponse.json({ ok: false, error: "not_configured" }, { status: 503 });
   if (loginBlocked(ip)) return NextResponse.json({ ok: false, error: "blocked" }, { status: 429 });
 
@@ -34,7 +36,8 @@ export async function POST(req: NextRequest) {
 
   if (!checkCredentials(user, password)) {
     recordFailedLogin(ip);
-    await new Promise((r) => setTimeout(r, 600));
+    // Slow every wrong guess down, so even a slow distributed attack gets nowhere.
+    await new Promise((r) => setTimeout(r, 1500 + Math.random() * 500));
     return NextResponse.json({ ok: false, error: "invalid" }, { status: 401 });
   }
 

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { saveLead, storeConfigured, type LeadContext } from "@/lib/leads-store";
+import { clientIp, limiter, sameOrigin } from "@/lib/request-guard";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,17 +22,12 @@ type Lead = {
   source: string;
 };
 
-const buckets = new Map<string, { count: number; reset: number }>();
-function rateLimited(ip: string): boolean {
-  const now = Date.now();
-  const b = buckets.get(ip);
-  if (!b || b.reset < now) {
-    buckets.set(ip, { count: 1, reset: now + 10 * 60_000 });
-    return false;
-  }
-  b.count += 1;
-  return b.count > 5;
-}
+// Per IP: 5 leads per 10 minutes. Per instance: 40 leads per hour in total, which
+// keeps a spam wave from filling the lead store (the Blob plan has a monthly quota).
+const perIp = limiter(5, 10 * 60_000);
+const perInstance = limiter(40, 60 * 60_000);
+// The same phone + message twice within 10 minutes is a double submit, not a new lead.
+const recent = limiter(0, 10 * 60_000);
 
 const clean = (v: unknown, max: number) => String(v ?? "").replace(/[\u0000-\u001f]+/g, " ").trim().slice(0, max);
 
@@ -148,8 +144,12 @@ async function sendWebhook(lead: Lead): Promise<boolean> {
 }
 
 export async function POST(req: NextRequest) {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "anon";
-  if (rateLimited(ip)) return NextResponse.json({ ok: false, error: "rate_limited" }, { status: 429 });
+  if (!sameOrigin(req)) return NextResponse.json({ ok: false, error: "forbidden" }, { status: 403 });
+  const ip = clientIp(req);
+  if (perIp.hit(ip)) return NextResponse.json({ ok: false, error: "rate_limited" }, { status: 429 });
+  if (Number(req.headers.get("content-length") || 0) > 20_000) {
+    return NextResponse.json({ ok: false, error: "too_large" }, { status: 413 });
+  }
 
   let raw: Record<string, unknown>;
   try {
@@ -175,6 +175,14 @@ export async function POST(req: NextRequest) {
   }
   if (lead.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email)) {
     return NextResponse.json({ ok: false, error: "invalid_email" }, { status: 422 });
+  }
+
+  if (recent.hit(`${lead.phone.replace(/\D/g, "")}|${lead.message.slice(0, 200)}`)) {
+    return NextResponse.json({ ok: true, delivered: true });
+  }
+  if (perInstance.hit("*")) {
+    console.warn("[contact] instance lead cap reached", JSON.stringify({ ...lead, ip }));
+    return NextResponse.json({ ok: false, error: "busy" }, { status: 429 });
   }
 
   console.info("[contact] new lead", JSON.stringify({ ...lead, ip }));

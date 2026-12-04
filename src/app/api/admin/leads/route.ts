@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAdmin } from "@/lib/admin-auth";
 import { deleteLeads, listLeads, setRead, storeConfigured } from "@/lib/leads-store";
+import { sameOrigin } from "@/lib/request-guard";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,7 +26,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
-  if (!isAdmin(req)) return unauthorized();
+  if (!isAdmin(req) || !sameOrigin(req)) return unauthorized();
   const body = (await req.json().catch(() => ({}))) as { ids?: unknown; read?: unknown };
   try {
     const changed = await setRead(ids(body.ids), Boolean(body.read));
@@ -37,7 +38,7 @@ export async function PATCH(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  if (!isAdmin(req)) return unauthorized();
+  if (!isAdmin(req) || !sameOrigin(req)) return unauthorized();
   const body = (await req.json().catch(() => ({}))) as { ids?: unknown };
   try {
     const deleted = await deleteLeads(ids(body.ids));

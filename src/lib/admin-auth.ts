@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import type { NextRequest } from "next/server";
+import { limiter } from "@/lib/request-guard";
 
 /**
  * Admin session: a signed cookie, no database needed.
@@ -78,20 +79,22 @@ export const sessionCookieOptions = {
   maxAge: SESSION_TTL_SECONDS,
 };
 
-/** Small in-memory brute-force guard (per function instance). */
-const attempts = new Map<string, { count: number; reset: number }>();
+/**
+ * Brute-force guard (per function instance):
+ *  - per IP: 5 wrong passwords, then locked for 15 minutes;
+ *  - for everyone: 30 wrong passwords in 15 minutes locks the login for all,
+ *    which stops an attack spread across many IPs.
+ * A successful login never needs more than one try, so this does not get in your way.
+ */
+const perIp = limiter(5, 15 * 60_000);
+const global = limiter(30, 15 * 60_000);
 export function loginBlocked(ip: string): boolean {
-  const now = Date.now();
-  const a = attempts.get(ip);
-  if (!a || a.reset < now) return false;
-  return a.count >= 8;
+  return perIp.peek(ip) || global.peek("*");
 }
 export function recordFailedLogin(ip: string) {
-  const now = Date.now();
-  const a = attempts.get(ip);
-  if (!a || a.reset < now) attempts.set(ip, { count: 1, reset: now + 15 * 60_000 });
-  else a.count += 1;
+  perIp.hit(ip);
+  global.hit("*");
 }
 export function clearFailedLogins(ip: string) {
-  attempts.delete(ip);
+  perIp.clear(ip);
 }
