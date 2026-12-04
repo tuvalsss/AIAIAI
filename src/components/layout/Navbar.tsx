@@ -10,8 +10,8 @@ import Modal from "@/components/ui/Modal";
 import { useAbout } from "@/components/layout/AboutContext";
 
 const navLinks = [
-  { label: "בית", href: "/" },
   { label: "שירותים", href: "/services" },
+  { label: "מחירים", href: "/pricing" },
   { label: "לפי תחום", href: "/industries" },
   { label: "דמו", href: "#demo" },
   { label: "מחשבון חיסכון", href: "/calculator" },
@@ -162,9 +162,11 @@ export default function Navbar() {
         transition={{ duration: 0.8, ease: "easeOut" }}
         className={cn(
           "fixed top-0 left-0 right-0 z-50 transition-all duration-500",
-          scrolled
-            ? "bg-[#030712]/90 backdrop-blur-xl border-b border-white/5 shadow-2xl"
-            : "bg-transparent"
+          mobileOpen
+            ? "bg-white border-b border-slate-200 shadow-2xl md:bg-[#030712]/90 md:border-white/5"
+            : scrolled
+              ? "bg-[#030712]/90 backdrop-blur-xl border-b border-white/5 shadow-2xl"
+              : "bg-transparent"
         )}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -181,10 +183,10 @@ export default function Navbar() {
             >
               <Image src="/logo.png" alt="3AI לוגו" width={48} height={48} className="rounded-xl" priority sizes="48px" />
               <div className="text-right">
-                <div className="text-lg font-black text-white leading-none tracking-wider">
-                  AI<span className="text-cyan-400">AI</span>AI
+                <div className={cn("text-lg font-black leading-none tracking-wider", mobileOpen ? "text-slate-900 md:text-white" : "text-white")}>
+                  AI<span className={mobileOpen ? "text-cyan-600 md:text-cyan-400" : "text-cyan-400"}>AI</span>AI
                 </div>
-                <div className="text-[10px] text-slate-400 font-medium leading-none">סוכני AI לעסקים</div>
+                <div className={cn("text-[10px] font-medium leading-none", mobileOpen ? "text-slate-500 md:text-slate-400" : "text-slate-400")}>סוכני AI לעסקים</div>
               </div>
             </motion.div>
 
@@ -228,7 +230,7 @@ export default function Navbar() {
 
             {/* Mobile Menu Button */}
             <button
-              className="md:hidden p-2 text-slate-300 hover:text-cyan-400 transition-colors"
+              className={cn("md:hidden p-2 transition-colors", mobileOpen ? "text-slate-700 hover:text-cyan-600" : "text-slate-300 hover:text-cyan-400")}
               onClick={() => setMobileOpen(!mobileOpen)}
               aria-label={mobileOpen ? "סגור תפריט" : "פתח תפריט"}
               aria-expanded={mobileOpen}
@@ -247,14 +249,14 @@ export default function Navbar() {
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
-              className="md:hidden bg-[#0a0f1e]/95 backdrop-blur-xl border-b border-white/10"
+              className="md:hidden bg-white border-t border-slate-100 overflow-y-auto max-h-[calc(100dvh-4rem)]"
             >
-              <div className="px-4 py-6 space-y-2">
+              <div className="px-4 py-5 space-y-1">
                 <motion.button
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
                   onClick={() => { setMobileOpen(false); setAboutOpen(true); }}
-                  className="w-full text-right px-4 py-3 text-slate-300 hover:text-cyan-400 hover:bg-white/5 rounded-xl transition-all font-medium"
+                  className="w-full text-right px-4 py-3 text-slate-800 hover:text-cyan-700 hover:bg-slate-100 rounded-xl transition-all font-semibold"
                 >
                   אודות
                 </motion.button>
@@ -265,15 +267,15 @@ export default function Navbar() {
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: (i + 1) * 0.05 }}
                     onClick={() => handleNav(link.href)}
-                    className="w-full text-right px-4 py-3 text-slate-300 hover:text-cyan-400 hover:bg-white/5 rounded-xl transition-all font-medium"
+                    className="w-full text-right px-4 py-3 text-slate-800 hover:text-cyan-700 hover:bg-slate-100 rounded-xl transition-all font-semibold"
                   >
                     {link.label}
                   </motion.button>
                 ))}
-                <div className="pt-4 flex flex-col gap-3">
+                <div className="pt-4 flex flex-col gap-3 border-t border-slate-100 mt-3">
                   <a
                     href="tel:0508699828"
-                    className="flex items-center justify-center gap-2 py-3 text-slate-300 bg-white/5 rounded-xl"
+                    className="flex items-center justify-center gap-2 py-3 text-slate-800 font-semibold bg-slate-100 rounded-xl"
                   >
                     <Phone className="w-4 h-4" />
                     <span dir="ltr">050-869-9828</span>

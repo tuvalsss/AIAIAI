@@ -56,6 +56,9 @@ export default function AccessibilityPage() {
           </p>
           <ul className="space-y-1.5">
             <li>
+              רכזת הנגישות: <strong className="text-white">דר ג&apos;רבי</strong>
+            </li>
+            <li>
               טלפון:{" "}
               <a href={`tel:${PHONE_E164}`} className="text-cyan-400 hover:underline" dir="ltr">
                 {PHONE_DISPLAY}

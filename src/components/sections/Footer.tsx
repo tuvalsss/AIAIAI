@@ -31,6 +31,7 @@ const footerLinks: Record<string, FooterLink[]> = {
     { label: "מדריך AI לעסקים", href: "/guide", internal: false },
     { label: "בלוג", href: "/blog", internal: false },
     { label: "שאלות נפוצות", href: "/faq", internal: false },
+    { label: "מחירים", href: "/pricing", internal: false },
     { label: "מחשבון חיסכון", href: "/calculator", internal: false },
     { label: "פרטיות", href: "/privacy", internal: false },
     { label: "הצהרת נגישות", href: "/accessibility", internal: false },

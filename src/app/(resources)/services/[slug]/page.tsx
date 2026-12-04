@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, CheckCircle, Clock, ExternalLink, Handshake } from "lucide-react";
+import { ArrowLeft, CheckCircle, Clock } from "lucide-react";
+import { ourPrice, pricingBySlug } from "@/lib/pricing-data";
 import { serviceBySlug, services } from "@/lib/services-data";
 import { industryBySlug } from "@/lib/industries-data";
 import { PHONE_E164, SITE_NAME, SITE_URL } from "@/lib/site";
@@ -81,18 +82,6 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           <Link href="/#contact" className="btn-primary inline-flex items-center justify-center gap-2 px-8 py-3">
             קבל שיחת אפיון חינם
           </Link>
-          {s.partner && (
-            <a
-              href={s.partner.url}
-              target="_blank"
-              rel="noopener"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-white/15 text-slate-200 hover:bg-white/5"
-            >
-              <Handshake className="w-4 h-4 text-cyan-400" />
-              {s.partner.note}: {s.partner.name}
-              <ExternalLink className="w-3.5 h-3.5 opacity-60" />
-            </a>
-          )}
         </div>
       </PageHero>
 
@@ -143,6 +132,20 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
               <Clock className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
               {s.timeline}
             </p>
+            {pricingBySlug[s.slug] && (
+              <Link
+                href={`/pricing?s=${s.slug}`}
+                className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-cyan-500/10 border border-cyan-500/25 px-4 py-3 text-sm text-white hover:bg-cyan-500/15 transition-colors"
+              >
+                <span>
+                  החל מ-<strong className="font-black">₪{new Intl.NumberFormat("he-IL").format(ourPrice(pricingBySlug[s.slug].tiers[0].market))}</strong>
+                  <span className="text-slate-400"> · לפני מע״מ</span>
+                </span>
+                <span className="text-cyan-300 flex items-center gap-1">
+                  לכל המחירים <ArrowLeft className="w-4 h-4" />
+                </span>
+              </Link>
+            )}
           </div>
         </section>
 
