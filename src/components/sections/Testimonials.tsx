@@ -22,7 +22,6 @@ const clients: Client[] = [
   { name: "Esheg Ltd", url: "https://eshegsys.co.il", latin: true, logo: { src: "/clients/esheg.webp", width: 234, height: 160 } },
   { name: "אילן בר חנין" },
   { name: "יצחקי גרופ" },
-  { name: "ישרס", url: "https://www.israsgroup.co.il" },
 ];
 
 type Story = {
@@ -65,6 +64,14 @@ const stories: Story[] = [
     text: "חיברנו את Claude ישירות למסדי הנתונים של המשרד, דרך שרת MCP שמותקן אצלם ולא יוצא החוצה. שואלים שאלה בעברית ומקבלים תשובה מהנתונים, עם הרשאות לפי משתמש ותיעוד מלא של כל פעולה.",
     built: ["שרת MCP מקומי ומאובטח", "הרשאות לפי משתמש", "יומן ביקורת מלא", "העברת נתונים ממערכת ישנה"],
     color: "from-emerald-500/20 to-teal-600/10",
+  },
+  {
+    client: "יצחקי גרופ",
+    where: "ישראל",
+    title: "שואלים בעברית, מקבלים תשובה מהמערכת",
+    text: "גם ליצחקי גרופ בנינו שרת MCP שמחבר את Claude למערכות ולנתונים של החברה, מותקן אצלם ובשליטה שלהם. הצוות מקבל תשובות ודוחות בשיחה רגילה, בלי לחפש במסכים, וכל משתמש רואה רק את מה שמותר לו.",
+    built: ["שרת MCP מותקן אצל הלקוח", "תצוגות ודוחות לפי צורך", "הרשאות ויומן ביקורת"],
+    color: "from-amber-500/20 to-orange-600/10",
   },
 ];
 
@@ -129,7 +136,7 @@ export default function Testimonials() {
         </motion.ul>
 
         {/* What we built for them */}
-        <div className="grid md:grid-cols-3 gap-5">
+        <div className="grid md:grid-cols-2 gap-5">
           {stories.map((s, i) => (
             <motion.article
               key={s.client}
