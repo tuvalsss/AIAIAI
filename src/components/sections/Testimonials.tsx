@@ -1,211 +1,188 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
+import Image from "next/image";
+import { motion } from "framer-motion";
 import { useInView } from "react-intersection-observer";
-import { useState, useEffect } from "react";
-import { Star, Quote, ChevronRight, ChevronLeft } from "lucide-react";
+import { ArrowLeft, Check, ExternalLink, Globe2, Star } from "lucide-react";
 
-const testimonials = [
+/**
+ * "Our clients": real clients only. The logo row lists all of them; the cards
+ * below tell, in our words, what we built for the ones with a public project.
+ * To add a client's own quote, put it in `quote` (with their approval).
+ */
+type Client = {
+  name: string;
+  url?: string;
+  latin?: boolean;
+  logo?: { src: string; width: number; height: number };
+};
+
+const clients: Client[] = [
+  { name: "RNT Games", url: "https://rntgames.com", latin: true, logo: { src: "/clients/rnt-games.webp", width: 250, height: 160 } },
+  { name: "Esheg Ltd", url: "https://eshegsys.co.il", latin: true, logo: { src: "/clients/esheg.webp", width: 234, height: 160 } },
+  { name: "אילן בר חנין" },
+  { name: "יצחקי גרופ" },
+  { name: "ישרס", url: "https://www.israsgroup.co.il" },
+];
+
+type Story = {
+  client: string;
+  where: string;
+  title: string;
+  text: string;
+  built: string[];
+  url?: string;
+  logo?: Client["logo"];
+  quote?: string;
+  color: string;
+};
+
+const stories: Story[] = [
   {
-    name: "דוד כהן",
-    role: "בעל מסעדת השף",
-    business: "מסעדנות",
-    avatar: "ד",
-    color: "from-orange-500 to-red-600",
-    rating: 5,
-    text: "לפני AIAIAI הייתי מפסיד לפחות 30 שיחות ביום כי לא הספקתי לענות. היום הבוט עונה לכולם, מקבל הזמנות, ועוד שולח תזכורות. הכנסות המסעדה עלו ב-40% תוך 3 חודשים.",
-    metric: "+40% הכנסות",
+    client: "RNT Games",
+    where: "סטודיו למשחקים · ישראל והעולם",
+    title: "מרכז שליטה אחד לכל המשחקים",
+    text: "ל-RNT Games בנינו דשבורד מנהלים אחד לכל המשחקים שלהם: משתמשים, הכנסות, שלבים, שגיאות ובאגים, הכל במסך אחד בעברית שעובד גם מהטלפון. במקום לקפוץ בין כלים, רואים בדקה איך כל משחק מתפקד.",
+    built: ["דשבורד נתונים בזמן אמת", "SDK שמתחבר לכל משחק", "מותאם לנייד"],
+    url: "https://rntgames.com",
+    logo: clients[0].logo,
+    color: "from-fuchsia-500/20 to-violet-600/10",
   },
   {
-    name: "רחל לוי",
-    role: "מנהלת קליניקת יופי",
-    business: "קוסמטיקה ויופי",
-    avatar: "ר",
-    color: "from-pink-500 to-rose-600",
-    rating: 5,
-    text: "הבנתי שאני מבזבזת 3 שעות ביום רק על קביעת תורים. עם AIAIAI כל זה קורה אוטומטית בוואטסאפ. עכשיו אני מתרכזת בלקוחות שלפניי ולא בטלפון.",
-    metric: "3 שעות נחסכות יומיות",
+    client: "א.ש.ג מערכות ממוחשבות",
+    where: "חברת מערכות מידע · תל אביב",
+    title: "אתר, פורטל לקוחות ו-AI",
+    text: "לא.ש.ג בנינו אתר ופורטל לקוחות דו-לשוני, עברית ואנגלית, עם התחברות מאובטחת, ממשק ניהול וחיבורי AI. הלקוחות שלהם מקבלים מקום אחד לכל מה שהם צריכים, והצוות מנהל הכל ממסך אחד.",
+    built: ["אתר ופורטל בעברית ובאנגלית", "ממשק ניהול והרשאות", "חיבורי AI מובנים"],
+    url: "https://eshegsys.co.il",
+    logo: clients[1].logo,
+    color: "from-cyan-500/20 to-blue-600/10",
   },
   {
-    name: "יוסי מזרחי",
-    role: "מתווך נדל\"ן",
-    business: "נדל\"ן",
-    avatar: "י",
-    color: "from-blue-500 to-indigo-600",
-    rating: 5,
-    text: "בנדל\"ן הכל עניין של מהירות. הסוכן AI שלי עונה ללידים תוך 30 שניות, מסנן רציניים מלא-רציניים, ומעביר אלי רק את הלקוחות החמים. אחוזי הסגירה שלי קפצו ב-65%.",
-    metric: "+65% אחוזי סגירה",
-  },
-  {
-    name: "מיכל שרעבי",
-    role: "עורכת דין",
-    business: "משרד עורכי דין",
-    avatar: "מ",
-    color: "from-violet-500 to-purple-600",
-    rating: 5,
-    text: "הלקוחות שלי צריכים מענה מהיר ומקצועי. ה-AI של 3AI עונה על שאלות שגרתיות, אוסף פרטים ראשוניים ומתאם פגישות. הכל לפני שאני בכלל מסתכלת על הטלפון.",
-    metric: "80% פחות שיחות שגרתיות",
-  },
-  {
-    name: "אמיר בן דוד",
-    role: "מנכ\"ל חברת שירות",
-    business: "שירותי תחזוקה",
-    avatar: "א",
-    color: "from-teal-500 to-cyan-600",
-    rating: 5,
-    text: "ניהלתי 15 טכנאים בלי מערכת סדורה. היום יש לי dashboard שמראה כל קריאה, כל טכנאי וכל לקוח. הבוט בוואטסאפ מטפל ב-80% מהפניות לבד. שינוי חיים ממש.",
-    metric: "80% אוטומציה מלאה",
-  },
-  {
-    name: "שירי אביב",
-    role: "מנהלת חנות אונליין",
-    business: "eCommerce",
-    avatar: "ש",
-    color: "from-green-500 to-emerald-600",
-    rating: 5,
-    text: "פתחתי חנות אונליין ולא ידעתי איך לנהל את שירות הלקוחות. 3AI הקים לי בוט שעונה על שאלות על מוצרים, משלוחים והחזרות. 24/7 ובלי להוסיף עובדים.",
-    metric: "שירות 24/7 ללא עלות נוספת",
+    client: "אילן בר חנין",
+    where: "ישראל",
+    title: "AI שעובד מול הנתונים של המשרד",
+    text: "חיברנו את Claude ישירות למסדי הנתונים של המשרד, דרך שרת MCP שמותקן אצלם ולא יוצא החוצה. שואלים שאלה בעברית ומקבלים תשובה מהנתונים, עם הרשאות לפי משתמש ותיעוד מלא של כל פעולה.",
+    built: ["שרת MCP מקומי ומאובטח", "הרשאות לפי משתמש", "יומן ביקורת מלא", "העברת נתונים ממערכת ישנה"],
+    color: "from-emerald-500/20 to-teal-600/10",
   },
 ];
 
-function StarRating({ rating }: { rating: number }) {
-  return (
-    <div className="flex gap-1">
-      {Array.from({ length: 5 }).map((_, i) => (
-        <Star
-          key={i}
-          className={`w-4 h-4 ${i < rating ? "text-yellow-400 fill-yellow-400" : "text-slate-600"}`}
-        />
-      ))}
-    </div>
-  );
-}
-
 export default function Testimonials() {
   const { ref, inView } = useInView({ threshold: 0.1, triggerOnce: true });
-  const [active, setActive] = useState(0);
-
-  // Auto-rotate
-  useEffect(() => {
-    const t = setInterval(() => setActive((a) => (a + 1) % testimonials.length), 5000);
-    return () => clearInterval(t);
-  }, []);
-
-  const prev = () => setActive((a) => (a - 1 + testimonials.length) % testimonials.length);
-  const next = () => setActive((a) => (a + 1) % testimonials.length);
 
   return (
-    <section id="testimonials" className="relative py-24 overflow-hidden" ref={ref}>
+    <section id="testimonials" aria-labelledby="clients-title" className="relative py-24 overflow-hidden" ref={ref}>
       <div className="absolute inset-0 bg-gradient-to-b from-[#030712] via-[#0a0f1e] to-[#030712]" />
       <div className="absolute inset-0 grid-bg opacity-20" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          className="text-center mb-16"
-        >
+        <motion.div initial={{ opacity: 0, y: 30 }} animate={inView ? { opacity: 1, y: 0 } : {}} className="text-center mb-12">
           <div className="inline-flex items-center gap-2 bg-yellow-500/10 border border-yellow-500/30 rounded-full px-4 py-2 mb-4">
             <Star className="w-4 h-4 text-yellow-400 fill-yellow-400" />
-            <span className="text-sm text-yellow-300 font-medium">הלקוחות מדברים</span>
+            <span className="text-sm text-yellow-300 font-medium">הלקוחות שלנו</span>
           </div>
-          <h2 className="text-4xl md:text-5xl font-black text-white mb-4">
-            עסקים ישראלים שכבר{" "}
-            <span className="gradient-text">שינו את הדרך</span>
+          <h2 id="clients-title" className="text-4xl md:text-5xl font-black text-white mb-4">
+            חלק מלקוחותינו <span className="gradient-text">במשק הישראלי והעולמי</span>
           </h2>
-          <p className="text-slate-400 text-lg">מה בעלי עסקים מספרים אחרי שחיברנו להם AI למערכות</p>
+          <p className="text-slate-400 text-lg">חברות ועסקים שכבר עובדים עם מערכות ו-AI שבנינו להם</p>
         </motion.div>
 
-        {/* Featured testimonial */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={inView ? { opacity: 1, scale: 1 } : {}}
-          transition={{ delay: 0.2 }}
-          className="max-w-3xl mx-auto mb-12"
+        {/* Logo row */}
+        <motion.ul
+          initial={{ opacity: 0, y: 20 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
+          transition={{ delay: 0.1 }}
+          className="flex flex-wrap items-center justify-center gap-x-10 gap-y-5 mb-16 py-6 border-y border-white/5"
         >
-          <div className="relative glass rounded-3xl p-8 md:p-10 border border-white/10 overflow-hidden">
-            {/* Glow */}
-            <div className="absolute inset-0 opacity-30">
-              <div className={`absolute inset-0 bg-gradient-to-br ${testimonials[active].color} opacity-10`} />
-            </div>
-
-            <Quote className="w-10 h-10 text-cyan-500/40 mb-6" />
-
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={active}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.4 }}
+          {clients.map((c) => {
+            const content = c.logo ? (
+              <Image
+                src={c.logo.src}
+                alt={c.name}
+                width={c.logo.width}
+                height={c.logo.height}
+                sizes="80px"
+                className="h-12 w-auto opacity-80 group-hover:opacity-100 transition-opacity"
+              />
+            ) : (
+              <span
+                className={`text-lg md:text-xl font-bold text-slate-400 group-hover:text-slate-200 transition-colors ${c.latin ? "tracking-wide" : ""}`}
+                dir={c.latin ? "ltr" : undefined}
               >
-                <p className="text-xl md:text-2xl text-white font-medium leading-relaxed mb-8">
-                  &ldquo;{testimonials[active].text}&rdquo;
-                </p>
+                {c.name}
+              </span>
+            );
+            return (
+              <li key={c.name} className="flex items-center">
+                {c.url ? (
+                  <a href={c.url} target="_blank" rel="noopener" className="group" aria-label={`${c.name} (נפתח בחלון חדש)`}>
+                    {content}
+                  </a>
+                ) : (
+                  <span className="group">{content}</span>
+                )}
+              </li>
+            );
+          })}
+        </motion.ul>
 
-                <div className="flex items-center justify-between flex-wrap gap-4">
-                  <div className="flex items-center gap-4">
-                    <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${testimonials[active].color} flex items-center justify-center flex-shrink-0 text-2xl font-black text-white`} aria-hidden="true">
-                      {testimonials[active].avatar}
-                    </div>
-                    <div>
-                      <div className="font-bold text-white text-lg">{testimonials[active].name}</div>
-                      <div className="text-slate-400 text-sm">{testimonials[active].role}</div>
-                      <div className="mt-1"><StarRating rating={testimonials[active].rating} /></div>
-                    </div>
-                  </div>
-                  <div className="glass rounded-xl px-4 py-3 border border-green-500/20 text-center">
-                    <div className="text-green-400 font-black text-lg">{testimonials[active].metric}</div>
-                    <div className="text-slate-500 text-xs">התוצאה שדווחה</div>
-                  </div>
-                </div>
-              </motion.div>
-            </AnimatePresence>
-
-            {/* Navigation */}
-            <div className="flex justify-between items-center mt-8">
-              <button onClick={prev} className="w-10 h-10 rounded-full glass border border-white/10 flex items-center justify-center text-slate-400 hover:text-white transition-colors">
-                <ChevronRight className="w-5 h-5" />
-              </button>
-              <div className="flex gap-2">
-                {testimonials.map((_, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setActive(i)}
-                    className={`transition-all duration-300 rounded-full ${
-                      i === active ? "w-8 h-2 bg-cyan-400" : "w-2 h-2 bg-slate-600 hover:bg-slate-400"
-                    }`}
-                  />
-                ))}
-              </div>
-              <button onClick={next} className="w-10 h-10 rounded-full glass border border-white/10 flex items-center justify-center text-slate-400 hover:text-white transition-colors">
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Mini cards grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-          {testimonials.map((t, i) => (
-            <motion.button
-              key={t.name}
-              initial={{ opacity: 0, y: 20 }}
+        {/* What we built for them */}
+        <div className="grid md:grid-cols-3 gap-5">
+          {stories.map((s, i) => (
+            <motion.article
+              key={s.client}
+              initial={{ opacity: 0, y: 24 }}
               animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ delay: 0.4 + i * 0.05 }}
-              onClick={() => setActive(i)}
-              className={`glass rounded-xl p-3 text-center border transition-all duration-300 ${
-                i === active ? "border-cyan-500/40 bg-cyan-500/5" : "border-white/5 hover:border-white/20"
-              }`}
+              transition={{ delay: 0.2 + i * 0.1 }}
+              className="relative glass rounded-3xl p-7 border border-white/10 overflow-hidden flex flex-col"
             >
-              <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${t.color} flex items-center justify-center mx-auto mb-2 text-lg font-black text-white`} aria-hidden="true">
-                {t.avatar}
+              <div className={`absolute inset-0 bg-gradient-to-br ${s.color} pointer-events-none`} aria-hidden="true" />
+              <div className="relative flex flex-col flex-1">
+                <div className="flex items-center justify-between gap-3 mb-5 min-h-12">
+                  {s.logo ? (
+                    <Image src={s.logo.src} alt={s.client} width={s.logo.width} height={s.logo.height} sizes="80px" className="h-12 w-auto" />
+                  ) : (
+                    <span className="text-xl font-black text-white">{s.client}</span>
+                  )}
+                  <span className="inline-flex items-center gap-1 text-[11px] text-slate-400 text-left">
+                    <Globe2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    {s.where}
+                  </span>
+                </div>
+                <h3 className="text-xl font-black text-white mb-3">{s.title}</h3>
+                {s.quote && <blockquote className="text-white font-medium leading-relaxed mb-3">&ldquo;{s.quote}&rdquo;</blockquote>}
+                <p className="text-slate-300 leading-relaxed">{s.text}</p>
+                <ul className="mt-5 space-y-1.5 flex-1">
+                  {s.built.map((b) => (
+                    <li key={b} className="flex items-start gap-2 text-sm text-slate-300">
+                      <Check className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" aria-hidden="true" />
+                      {b}
+                    </li>
+                  ))}
+                </ul>
+                {s.url && (
+                  <a
+                    href={s.url}
+                    target="_blank"
+                    rel="noopener"
+                    className="mt-6 inline-flex items-center gap-1.5 text-sm text-cyan-300 hover:text-cyan-200"
+                  >
+                    לאתר של {s.client}
+                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                  </a>
+                )}
               </div>
-              <div className="text-xs font-bold text-white">{t.name}</div>
-              <div className="text-[10px] text-slate-500">{t.business}</div>
-            </motion.button>
+            </motion.article>
           ))}
+        </div>
+
+        <div className="text-center mt-12">
+          <a href="#contact" className="inline-flex items-center gap-2 text-cyan-300 hover:text-cyan-200 font-semibold">
+            רוצה להיות הלקוח הבא? בוא נדבר
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+          </a>
         </div>
       </div>
     </section>

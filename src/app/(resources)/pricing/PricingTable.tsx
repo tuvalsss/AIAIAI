@@ -6,10 +6,18 @@ import { Check, CheckCircle, Clock, Loader2, Send, Sparkles, Wallet } from "luci
 import Icon from "@/components/pages/Icon";
 import { trackLead } from "@/lib/analytics";
 import { getVisitContext } from "@/lib/visit-context";
-import { matchBudget, ourPrice, pricing, pricingBySlug, type Offer, type PricedService, type Tier } from "@/lib/pricing-data";
+import { MAX_INSTALLMENTS, RETAINER_MONTHS, matchBudget, ourPrice, pricing, pricingBySlug, type Offer, type PricedService, type Tier } from "@/lib/pricing-data";
 
 const nf = new Intl.NumberFormat("he-IL");
 const ils = (n: number) => `₪${nf.format(n)}`;
+
+/** "₪X" for one-time, "₪X לחודש" for retainers, "₪X + ₪Y לחודש" when both. */
+function priceLabel(tier: Tier): string {
+  const once = ourPrice(tier.market);
+  const monthly = tier.marketMonthly ? ourPrice(tier.marketMonthly, true) : 0;
+  if (!once) return `${ils(monthly)} לחודש`;
+  return monthly ? `${ils(once)} + ${ils(monthly)} לחודש` : ils(once);
+}
 
 export default function PricingTable() {
   const params = useSearchParams();
@@ -68,7 +76,9 @@ export default function PricingTable() {
       </div>
 
       <p className="text-xs text-slate-500">
-        המחירים לפני מע״מ. אפשר לפרוס עד 12 תשלומים. המחיר הסופי נקבע אחרי שיחת אפיון קצרה, ולרוב הוא זה שכתוב כאן.
+        {service.billing === "monthly"
+          ? `המחירים לפני מע״מ. תשלום חודשי קבוע, בלי דמי הקמה. התחייבות ל-${RETAINER_MONTHS} חודשים, ואחריה ממשיכים רק אם טוב לך. האחסון, האבטחה, הגיבויים והתחזוקה כלולים.`
+          : `המחירים לפני מע״מ. אפשר לפרוס עד ${MAX_INSTALLMENTS} תשלומים בלי ריבית. המחיר הסופי נקבע אחרי שיחת אפיון קצרה, ולרוב הוא זה שכתוב כאן.`}
       </p>
 
       <div ref={panelRef} className="scroll-mt-24">
@@ -76,7 +86,7 @@ export default function PricingTable() {
           <LeadForm
             key={`sel-${selected.service}-${selected.tier.id}`}
             title={`${service.name}: ${selected.tier.name}`}
-            summary={`חבילה: ${selected.tier.name} (${service.name}), ${ils(ourPrice(selected.tier.market))}${selected.tier.marketMonthly ? ` + ${ils(ourPrice(selected.tier.marketMonthly, true))} לחודש` : ""}`}
+            summary={`חבילה: ${selected.tier.name} (${service.name}), ${priceLabel(selected.tier)}`}
             source="pricing-package"
             cta="שמרו לי את החבילה"
           />
@@ -99,10 +109,23 @@ function TierCard({ tier, onChoose, onExpensive }: { tier: Tier; onChoose: () =>
       )}
       <h3 className="text-lg font-black text-white">{tier.name}</h3>
       <p className="text-sm text-slate-400 mt-1 min-h-[2.5rem]">{tier.forWho}</p>
-      <div className="mt-4">
-        <span className="text-3xl font-black text-white">{ils(ourPrice(tier.market))}</span>
-        {tier.marketMonthly && <span className="text-sm text-slate-400 mr-1"> + {ils(ourPrice(tier.marketMonthly, true))} לחודש</span>}
-      </div>
+      {ourPrice(tier.market) === 0 ? (
+        <div className="mt-4">
+          <span className="text-3xl font-black text-white">{ils(ourPrice(tier.marketMonthly ?? 0, true))}</span>
+          <span className="text-sm text-slate-400 mr-1"> לחודש</span>
+          <p className="text-xs text-green-300 mt-1">בלי דמי הקמה · הכל כלול</p>
+        </div>
+      ) : (
+        <div className="mt-4">
+          <span className="text-3xl font-black text-white">{ils(ourPrice(tier.market))}</span>
+          {tier.marketMonthly && <span className="text-sm text-slate-400 mr-1"> + {ils(ourPrice(tier.marketMonthly, true))} לחודש</span>}
+          {ourPrice(tier.market) >= 3000 && (
+            <p className="text-xs text-green-300 mt-1">
+              או {MAX_INSTALLMENTS} תשלומים של {ils(Math.ceil(ourPrice(tier.market) / MAX_INSTALLMENTS / 10) * 10)}
+            </p>
+          )}
+        </div>
+      )}
       <p className="text-xs text-slate-500 mt-1 flex items-center gap-1">
         <Clock className="w-3.5 h-3.5" /> {tier.timeline}
       </p>
@@ -125,10 +148,13 @@ function TierCard({ tier, onChoose, onExpensive }: { tier: Tier; onChoose: () =>
 }
 
 function BudgetMatcher({ service, from }: { service: PricedService; from: Tier }) {
-  const hasMonthly = service.tiers.some((t) => t.marketMonthly);
-  const start = Math.round((ourPrice(from.market) * 0.6) / 100) * 100;
+  const retainer = service.billing === "monthly";
+  const hasMonthly = !retainer && service.tiers.some((t) => t.marketMonthly);
+  const start = retainer
+    ? Math.round((ourPrice(from.marketMonthly ?? 0, true) * 0.6) / 10) * 10
+    : Math.round((ourPrice(from.market) * 0.6) / 100) * 100;
   const [budget, setBudget] = useState(String(start));
-  const [monthly, setMonthly] = useState(from.marketMonthly ? String(Math.round((ourPrice(from.marketMonthly, true) * 0.6) / 10) * 10) : "");
+  const [monthly, setMonthly] = useState(hasMonthly && from.marketMonthly ? String(Math.round((ourPrice(from.marketMonthly, true) * 0.6) / 10) * 10) : "");
   const [why, setWhy] = useState("");
 
   const b = Number(budget.replace(/\D/g, "")) || 0;
@@ -147,7 +173,7 @@ function BudgetMatcher({ service, from }: { service: PricedService; from: Tier }
 
       <div className="grid sm:grid-cols-2 gap-4">
         <label className="block">
-          <span className="text-sm text-slate-300">תקציב חד-פעמי (₪)</span>
+          <span className="text-sm text-slate-300">{retainer ? "תקציב חודשי (₪)" : "תקציב חד-פעמי (₪)"}</span>
           <input
             inputMode="numeric"
             value={budget}
@@ -187,8 +213,8 @@ function BudgetMatcher({ service, from }: { service: PricedService; from: Tier }
         title="שלחו לי הצעה מדויקת בתקציב הזה"
         summary={[
           `התאמה לתקציב: ${service.name}`,
-          `התחיל מחבילה: ${from.name} (${ils(ourPrice(from.market))})`,
-          `תקציב: ${ils(b)}${hasMonthly && m != null ? `, חודשי ${ils(m)}` : ""}`,
+          `התחיל מחבילה: ${from.name} (${priceLabel(from)})`,
+          `תקציב: ${ils(b)}${retainer ? " לחודש" : ""}${hasMonthly && m != null ? `, חודשי ${ils(m)}` : ""}`,
           `הצעה שהוצגה: ${describeOffer(offer)}`,
           why ? `חשוב לו: ${why}` : "",
         ]
@@ -202,12 +228,17 @@ function BudgetMatcher({ service, from }: { service: PricedService; from: Tier }
   );
 }
 
+function offerPrice(o: { price: number; monthly?: number }): string {
+  if (!o.price) return `${ils(o.monthly ?? 0)} לחודש`;
+  return `${ils(o.price)}${o.monthly ? ` + ${ils(o.monthly)}/חודש` : ""}`;
+}
+
 function describeOffer(o: Offer): string {
   switch (o.kind) {
     case "tier":
-      return `${o.tier.name} ב-${ils(o.price)}${o.monthly ? ` + ${ils(o.monthly)}/חודש` : ""}`;
+      return `${o.tier.name} ב-${offerPrice(o)}`;
     case "starter":
-      return `${o.name} ב-${ils(o.price)}${o.monthly ? ` + ${ils(o.monthly)}/חודש` : ""}`;
+      return `${o.name} ב-${offerPrice(o)}`;
     case "installments":
       return `${o.tier.name} ב-${o.months} תשלומים של ${ils(o.perMonth)}`;
     default:
@@ -242,10 +273,14 @@ function OfferView({ offer }: { offer: Offer }) {
             {offer.months} תשלומים של {ils(offer.perMonth)}
             <span className="text-sm font-normal text-slate-400"> (סה״כ {ils(offer.price)})</span>
           </span>
-        ) : (
+        ) : offer.price ? (
           <span className="text-lg font-bold text-white">{ils(offer.price)}</span>
+        ) : (
+          <span className="text-lg font-bold text-white">
+            {ils(offer.monthly ?? 0)} <span className="text-sm font-normal text-slate-400">לחודש, בלי דמי הקמה</span>
+          </span>
         )}
-        {offer.monthly && <span className="text-sm text-slate-400">+ {ils(offer.monthly)} לחודש</span>}
+        {offer.price > 0 && offer.monthly && <span className="text-sm text-slate-400">+ {ils(offer.monthly)} לחודש</span>}
       </div>
       <ul className="mt-3 grid sm:grid-cols-2 gap-1.5">
         {includes.map((i) => (
@@ -258,7 +293,7 @@ function OfferView({ offer }: { offer: Offer }) {
       {offer.kind === "starter" && <p className="text-sm text-slate-400 mt-3">{offer.note}</p>}
       {offer.kind === "tier" && offer.upgrades.length > 0 && (
         <p className="text-sm text-slate-400 mt-3">
-          מה שלא נכנס עכשיו ({offer.upgrades.map((u) => u.name).join(", ")}) אפשר להוסיף בהמשך, ומה ששילמת נקזז מהשדרוג.
+          מה שלא נכנס עכשיו ({offer.upgrades.map((u) => u.name).join(", ")}) אפשר להוסיף בהמשך{offer.price ? ", ומה ששילמת נקזז מהשדרוג" : ", פשוט עוברים חבילה"}.
         </p>
       )}
       {offer.kind === "installments" && <p className="text-sm text-slate-400 mt-3">אותה חבילה מלאה, בלי ריבית, מחולקת לתשלומים חודשיים.</p>}

@@ -21,13 +21,27 @@ export default function PricingPage() {
     name: "מחירון 3AI",
     url: `${SITE_URL}/pricing`,
     itemListElement: pricing.flatMap((s) =>
-      s.tiers.map((t) => ({
-        "@type": "Offer",
-        name: `${s.name}: ${t.name}`,
-        price: ourPrice(t.market),
-        priceCurrency: "ILS",
-        url: `${SITE_URL}/pricing?s=${s.slug}`,
-      })),
+      s.tiers.map((t) =>
+        s.billing === "monthly"
+          ? {
+              "@type": "Offer",
+              name: `${s.name}: ${t.name}`,
+              priceSpecification: {
+                "@type": "UnitPriceSpecification",
+                price: ourPrice(t.marketMonthly ?? 0, true),
+                priceCurrency: "ILS",
+                unitText: "MONTH",
+              },
+              url: `${SITE_URL}/pricing?s=${s.slug}`,
+            }
+          : {
+              "@type": "Offer",
+              name: `${s.name}: ${t.name}`,
+              price: ourPrice(t.market),
+              priceCurrency: "ILS",
+              url: `${SITE_URL}/pricing?s=${s.slug}`,
+            },
+      ),
     ),
   };
   return (
@@ -39,7 +53,7 @@ export default function PricingPage() {
           { href: "/pricing", label: "מחירים" },
         ]}
         title="מחירים ברורים, בלי הפתעות"
-        lead="בחר שירות וראה כמה זה עולה. יקר לך? כתוב כמה נוח לך להשקיע ונראה לך מיד מה הכי משתלם בתקציב שלך."
+        lead="בחר שירות וראה כמה זה עולה. אתרים ודפי נחיתה בתשלום חודשי קבוע בלי דמי הקמה, ומערכות בתשלום חד-פעמי שאפשר לפרוס. יקר לך? כתוב כמה נוח לך ונתאים לך משהו."
       />
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 space-y-16">
         <Suspense fallback={<div className="h-[600px]" />}>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CheckCircle, Clock } from "lucide-react";
-import { ourPrice, pricingBySlug } from "@/lib/pricing-data";
+import { pricingBySlug, startingPrice } from "@/lib/pricing-data";
 import { serviceBySlug, services } from "@/lib/services-data";
 import { industryBySlug } from "@/lib/industries-data";
 import { PHONE_E164, SITE_NAME, SITE_URL } from "@/lib/site";
@@ -138,7 +138,8 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                 className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-cyan-500/10 border border-cyan-500/25 px-4 py-3 text-sm text-white hover:bg-cyan-500/15 transition-colors"
               >
                 <span>
-                  החל מ-<strong className="font-black">₪{new Intl.NumberFormat("he-IL").format(ourPrice(pricingBySlug[s.slug].tiers[0].market))}</strong>
+                  החל מ-<strong className="font-black">₪{new Intl.NumberFormat("he-IL").format(startingPrice(pricingBySlug[s.slug]).amount)}</strong>
+                  {startingPrice(pricingBySlug[s.slug]).monthly && <span> לחודש</span>}
                   <span className="text-slate-400"> · לפני מע״מ</span>
                 </span>
                 <span className="text-cyan-300 flex items-center gap-1">
