@@ -57,17 +57,25 @@ function renderContent(content: string) {
   });
 }
 
+/** **bold** and [text](/internal-path) links. Only site-internal paths become links. */
 function inline(text: string) {
-  const parts = text.split(/(\*\*[^*]+\*\*)/g);
-  return parts.map((part, j) =>
-    part.startsWith("**") && part.endsWith("**") ? (
-      <strong key={j} className="text-white font-semibold">
-        {part.slice(2, -2)}
-      </strong>
-    ) : (
-      part
-    )
-  );
+  const parts = text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\(\/[^)\s]*\))/g);
+  return parts.map((part, j) => {
+    if (part.startsWith("**") && part.endsWith("**"))
+      return (
+        <strong key={j} className="text-white font-semibold">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    const link = part.match(/^\[([^\]]+)\]\((\/[^)\s]*)\)$/);
+    if (link)
+      return (
+        <Link key={j} href={link[2]} className="text-cyan-300 underline underline-offset-4 hover:text-cyan-200">
+          {link[1]}
+        </Link>
+      );
+    return part;
+  });
 }
 
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
