@@ -13,7 +13,7 @@ type Client = {
 };
 
 const clients: Client[] = [
-  { name: "RNT Games", url: "https://rntgames.com", latin: true },
+  { name: "RNT Games", url: "https://rntgames.com", latin: true, logo: { src: "/clients/rnt-games.webp", width: 250, height: 160 } },
   { name: "Esheg Ltd", url: "https://eshegsys.co.il", latin: true, logo: { src: "/clients/esheg.webp", width: 234, height: 160 } },
   { name: "אילן בר חנין" },
   { name: "יצחקי גרופ" },
