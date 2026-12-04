@@ -11,6 +11,7 @@ import {
   Download,
   ExternalLink,
   FileText,
+  KeyRound,
   Loader2,
   Mail,
   MessageCircle,
@@ -685,6 +686,8 @@ function ClientView({
         <ProjectCard key={p.id} data={data} project={p} commit={commit} onRequest={onRequest} />
       ))}
 
+      <PortalAccess client={client} />
+
       {docs.length > 0 && (
         <Panel title="דרישות תשלום ללקוח">
           <DocTable data={data} docs={docs} openDoc={openDoc} hideClient />
@@ -700,7 +703,11 @@ function ClientView({
               d.clients = d.clients.filter((c) => c.id !== id);
               d.projects = d.projects.filter((p) => p.clientId !== id);
             });
-            if (ok) go({ name: "clients" });
+            if (ok) {
+              // The client's portal login goes with them.
+              await fetch(`/api/admin/portal?clientId=${encodeURIComponent(id)}`, { method: "DELETE" }).catch(() => {});
+              go({ name: "clients" });
+            }
           }}
         >
           <Trash2 className="w-4 h-4" /> מחיקת לקוח
@@ -725,6 +732,219 @@ function ClientView({
         />
       )}
     </div>
+  );
+}
+
+/* ───────────────────────── client portal access ───────────────────────── */
+
+type PortalInfo = { clientId: string; username: string; enabled: boolean; updatedAt: string; lastLoginAt?: string };
+
+function makePassword() {
+  const abc = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = new Uint8Array(12);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => abc[b % abc.length]).join("");
+}
+
+const PORTAL_ERRORS: Record<string, string> = {
+  bad_username: "שם משתמש: 3–60 תווים באנגלית קטנה, ספרות או . _ - @",
+  username_taken: "שם המשתמש הזה כבר תפוס אצל לקוח אחר.",
+  weak_password: "הסיסמה צריכה לפחות 8 תווים.",
+  unauthorized: "פג תוקף הכניסה. התחבר מחדש.",
+};
+
+const fmtWhen = (iso?: string) =>
+  iso ? new Intl.DateTimeFormat("he-IL", { timeZone: "Asia/Jerusalem", day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(iso)) : "";
+
+/** Lets the admin give a client a username and password for the client portal (/portal). */
+function PortalAccess({ client }: { client: Client }) {
+  const [info, setInfo] = useState<PortalInfo | null | undefined>(undefined);
+  const [form, setForm] = useState<null | "create" | "password">(null);
+  const [shown, setShown] = useState<{ username: string; password: string } | null>(null);
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/admin/portal", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((j: { ok?: boolean; accounts?: PortalInfo[] }) => alive && setInfo(j.ok ? j.accounts?.find((a) => a.clientId === client.id) || null : null))
+      .catch(() => alive && setInfo(null));
+    return () => {
+      alive = false;
+    };
+  }, [client.id]);
+
+  const send = async (body: Record<string, unknown>) => {
+    setBusy(true);
+    setErr("");
+    try {
+      const res = await fetch("/api/admin/portal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ clientId: client.id, ...body }) });
+      const j = (await res.json().catch(() => ({}))) as { ok?: boolean; account?: PortalInfo; error?: string };
+      if (!j.ok || !j.account) {
+        setErr(PORTAL_ERRORS[j.error || ""] || "השמירה נכשלה. נסה שוב.");
+        return null;
+      }
+      setInfo(j.account);
+      return j.account;
+    } catch {
+      setErr("אין חיבור. נסה שוב.");
+      return null;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const portalUrl = typeof window !== "undefined" ? `${window.location.origin}/portal` : "https://3ai.co.il/portal";
+  const message = shown
+    ? `היי${client.contactName ? " " + client.contactName.split(" ")[0] : ""}, פתחנו לכם גישה לאזור הלקוחות של 3AI.\nשם תוכלו לראות את הפרויקטים, התשלומים ודרישות התשלום.\n\nכניסה: ${portalUrl}\nשם משתמש: ${shown.username}\nסיסמה: ${shown.password}`
+    : "";
+
+  return (
+    <Panel
+      title="גישה לאזור הלקוחות"
+      action={info && <Chip tone={info.enabled ? "green" : "slate"}>{info.enabled ? "פעיל" : "כבוי"}</Chip>}
+    >
+      {info === undefined ? (
+        <Loader2 className="w-4 h-4 animate-spin text-slate-400" />
+      ) : !info ? (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-slate-400">ללקוח אין עדיין כניסה. אחרי שתפתח לו, הוא יראה ב-/portal רק את הפרויקטים, התשלומים ודרישות התשלום שלו.</p>
+          <Btn kind="primary" onClick={() => setForm("create")}>
+            <KeyRound className="w-4 h-4" /> פתיחת גישה
+          </Btn>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="text-sm text-slate-300 space-y-0.5">
+            <div>
+              שם משתמש: <span dir="ltr" className="font-mono text-white">{info.username}</span>
+            </div>
+            <div className="text-xs text-slate-500">{info.lastLoginAt ? `כניסה אחרונה: ${fmtWhen(info.lastLoginAt)}` : "עוד לא נכנס"}</div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Btn onClick={() => setForm("password")} disabled={busy}>
+              <KeyRound className="w-4 h-4" /> סיסמה חדשה
+            </Btn>
+            <Btn kind={info.enabled ? "danger" : "primary"} disabled={busy} onClick={() => send({ enabled: !info.enabled })}>
+              {info.enabled ? <><Ban className="w-4 h-4" /> כיבוי גישה</> : <><Check className="w-4 h-4" /> הפעלה מחדש</>}
+            </Btn>
+          </div>
+        </div>
+      )}
+      {err && !form && <p className="text-sm text-red-300 mt-2" role="alert">{err}</p>}
+
+      {form && (
+        <PortalForm
+          mode={form}
+          client={client}
+          current={info || undefined}
+          busy={busy}
+          err={err}
+          onClose={() => {
+            setForm(null);
+            setErr("");
+          }}
+          onSave={async (username, password) => {
+            const acc = await send(form === "create" ? { username, password, enabled: true } : { password });
+            if (acc) {
+              setForm(null);
+              setShown({ username: acc.username, password });
+            }
+          }}
+        />
+      )}
+
+      {shown && (
+        <Modal title="פרטי הכניסה מוכנים" onClose={() => setShown(null)}>
+          <div className="space-y-4">
+            <p className="text-sm text-amber-200">שמור או שלח עכשיו: את הסיסמה לא נוכל להציג שוב (היא נשמרת מוצפנת). אפשר תמיד ליצור סיסמה חדשה.</p>
+            <pre dir="rtl" className="whitespace-pre-wrap text-sm bg-white/5 border border-white/10 rounded-xl p-3 text-slate-100 font-sans">{message}</pre>
+            <div className="flex flex-wrap gap-2 justify-end">
+              <Btn onClick={() => navigator.clipboard.writeText(message).catch(() => {})}>
+                <Copy className="w-4 h-4" /> העתקה
+              </Btn>
+              {client.phone && (
+                <a
+                  href={`https://wa.me/${intlPhone(client.phone)}?text=${encodeURIComponent(message)}`}
+                  target="_blank"
+                  rel="noopener"
+                  className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold bg-green-500/15 text-green-200 border border-green-500/30 hover:bg-green-500/25"
+                >
+                  <MessageCircle className="w-4 h-4" /> שליחה ב-WhatsApp
+                </a>
+              )}
+              {client.email && (
+                <a
+                  href={`mailto:${client.email}?subject=${encodeURIComponent("הגישה שלך לאזור הלקוחות של 3AI")}&body=${encodeURIComponent(message)}`}
+                  className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold border border-white/10 text-slate-200 hover:bg-white/5"
+                >
+                  <Mail className="w-4 h-4" /> מייל
+                </a>
+              )}
+            </div>
+          </div>
+        </Modal>
+      )}
+    </Panel>
+  );
+}
+
+function PortalForm({
+  mode,
+  client,
+  current,
+  busy,
+  err,
+  onClose,
+  onSave,
+}: {
+  mode: "create" | "password";
+  client: Client;
+  current?: PortalInfo;
+  busy: boolean;
+  err: string;
+  onClose: () => void;
+  onSave: (username: string, password: string) => void;
+}) {
+  const [username, setUsername] = useState(current?.username || client.email.trim().toLowerCase());
+  const [password, setPassword] = useState(makePassword);
+  return (
+    <Modal title={mode === "create" ? `פתיחת גישה ל${client.name}` : "סיסמה חדשה"} onClose={onClose}>
+      <form
+        className="space-y-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          onSave(username.trim().toLowerCase(), password);
+        }}
+      >
+        {mode === "create" ? (
+          <Field label="שם משתמש" hint="באנגלית: למשל המייל של הלקוח או שם קצר (esheg, rnt)">
+            <input value={username} onChange={(e) => setUsername(e.target.value)} dir="ltr" required autoCapitalize="none" spellCheck={false} className={inputCls} />
+          </Field>
+        ) : (
+          <p className="text-sm text-slate-400">
+            שם משתמש: <span dir="ltr" className="font-mono text-white">{current?.username}</span>. סיסמה חדשה תנתק את הלקוח מכל המכשירים עד שייכנס איתה.
+          </p>
+        )}
+        <Field label="סיסמה" hint="נוצרה סיסמה חזקה אוטומטית. אפשר לשנות (לפחות 8 תווים).">
+          <div className="flex gap-2">
+            <input value={password} onChange={(e) => setPassword(e.target.value)} dir="ltr" required minLength={8} className={`${inputCls} font-mono`} />
+            <Btn onClick={() => setPassword(makePassword())} title="סיסמה אחרת">
+              <RefreshCw className="w-4 h-4" />
+            </Btn>
+          </div>
+        </Field>
+        {err && <p className="text-sm text-red-300" role="alert">{err}</p>}
+        <div className="flex justify-end gap-2 pt-2">
+          <Btn onClick={onClose}>ביטול</Btn>
+          <Btn kind="primary" type="submit" disabled={busy}>
+            {busy && <Loader2 className="w-4 h-4 animate-spin" />}
+            {mode === "create" ? "פתיחת גישה" : "שמירת סיסמה"}
+          </Btn>
+        </div>
+      </form>
+    </Modal>
   );
 }
 

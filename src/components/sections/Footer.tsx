@@ -35,6 +35,7 @@ const footerLinks: Record<string, FooterLink[]> = {
     { label: "מחשבון חיסכון", href: "/calculator", internal: false },
     { label: "פרטיות", href: "/privacy", internal: false },
     { label: "הצהרת נגישות", href: "/accessibility", internal: false },
+    { label: "אזור לקוחות", href: "/portal", internal: false },
   ],
 };
 
