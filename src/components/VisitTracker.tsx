@@ -7,7 +7,7 @@ import { recordPageView } from "@/lib/visit-context";
 export default function VisitTracker() {
   const pathname = usePathname();
   useEffect(() => {
-    if (pathname && !pathname.startsWith("/admin")) recordPageView(pathname);
+    if (pathname && !pathname.startsWith("/admin") && !pathname.startsWith("/d/")) recordPageView(pathname);
   }, [pathname]);
   return null;
 }

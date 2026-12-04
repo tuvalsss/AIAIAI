@@ -17,7 +17,9 @@ import {
   RefreshCw,
   Search,
   Trash2,
+  Wallet,
 } from "lucide-react";
+import BillingApp from "./BillingApp";
 
 /* ───────────────────────── types ───────────────────────── */
 
@@ -139,7 +141,7 @@ function exportCsv(leads: Lead[]) {
 export default function AdminApp() {
   const [auth, setAuth] = useState<"loading" | "out" | "in">("loading");
   const [configured, setConfigured] = useState(true);
-  const [tab, setTab] = useState<"leads" | "stats">("leads");
+  const [tab, setTab] = useState<"leads" | "billing" | "stats">("leads");
   const [leads, setLeads] = useState<Lead[] | null>(null);
   const [loadingLeads, setLoadingLeads] = useState(false);
   const [error, setError] = useState("");
@@ -199,6 +201,7 @@ export default function AdminApp() {
       />;
 
   const unread = leads?.filter((l) => !l.read).length || 0;
+  const onAuthLost = () => setAuth("out");
 
   return (
     <Shell>
@@ -206,7 +209,7 @@ export default function AdminApp() {
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <img src="/icon-192.png" alt="" className="w-9 h-9 rounded-lg" />
-            <div className="leading-tight">
+            <div className="leading-tight hidden sm:block">
               <div className="font-black text-white">3AI</div>
               <div className="text-xs text-slate-400">ניהול</div>
             </div>
@@ -215,6 +218,9 @@ export default function AdminApp() {
             <TabBtn active={tab === "leads"} onClick={() => setTab("leads")} icon={<Inbox className="w-4 h-4" />}>
               פניות
               {unread > 0 && <span className="mr-1 min-w-5 h-5 px-1.5 rounded-full bg-cyan-400 text-black text-xs font-bold grid place-items-center">{unread}</span>}
+            </TabBtn>
+            <TabBtn active={tab === "billing"} onClick={() => setTab("billing")} icon={<Wallet className="w-4 h-4" />}>
+              לקוחות
             </TabBtn>
             <TabBtn active={tab === "stats"} onClick={() => setTab("stats")} icon={<BarChart3 className="w-4 h-4" />}>
               נתונים
@@ -231,6 +237,8 @@ export default function AdminApp() {
         {error && <div className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 text-red-200 px-4 py-3 text-sm">{error}</div>}
         {tab === "leads" ? (
           <LeadsView leads={leads} setLeads={setLeads} loading={loadingLeads} reload={loadLeads} onAuthLost={() => setAuth("out")} />
+        ) : tab === "billing" ? (
+          <BillingApp onAuthLost={onAuthLost} />
         ) : (
           <StatsView leads={leads || []} />
         )}
