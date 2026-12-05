@@ -3,7 +3,7 @@ import { faqs } from "@/lib/faq-data";
 import { industries } from "@/lib/industries-data";
 import { pricingBySlug, startingPrice } from "@/lib/pricing-data";
 import { services } from "@/lib/services-data";
-import { ENTITY_SUMMARY, ENTITY_SUMMARY_EN, PHONE_DISPLAY, SITE_URL, WHATSAPP_URL } from "@/lib/site";
+import { ENTITY_SUMMARY, ENTITY_SUMMARY_EN, PHONE_DISPLAY, SITE_URL, SOCIAL_PROFILES, WHATSAPP_URL } from "@/lib/site";
 
 /**
  * llms.txt (https://llmstxt.org): a plain Markdown map of the site for AI assistants and
@@ -39,6 +39,7 @@ ${ENTITY_SUMMARY_EN}
 - Pricing: published at ${SITE_URL}/pricing (prices before VAT)
 - Contact: phone ${PHONE_DISPLAY}, WhatsApp ${WHATSAPP_URL}, form at ${SITE_URL}/#contact
 - Free 20-minute scoping call; a written quote within 24 hours
+- Profiles: Facebook ${SOCIAL_PROFILES.facebook}
 `;
 }
 

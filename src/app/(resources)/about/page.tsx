@@ -4,7 +4,7 @@ import { ArrowLeft, CheckCircle } from "lucide-react";
 import { services } from "@/lib/services-data";
 import { pricingBySlug, startingPrice } from "@/lib/pricing-data";
 import { industries } from "@/lib/industries-data";
-import { ENTITY_SUMMARY, PHONE_DISPLAY, PHONE_E164, SITE_NAME, SITE_URL, WHATSAPP_URL } from "@/lib/site";
+import { ENTITY_SUMMARY, PHONE_DISPLAY, PHONE_E164, SITE_NAME, SITE_URL, SOCIAL_PROFILES, WHATSAPP_URL } from "@/lib/site";
 import Icon from "@/components/pages/Icon";
 import PageHero from "@/components/pages/PageHero";
 import CtaBlock from "@/components/pages/CtaBlock";
@@ -208,6 +208,12 @@ export default function AboutPage() {
               <Link href="/#contact" className="text-cyan-300">
                 השאירו פרטים ונחזור אליכם
               </Link>
+            </li>
+            <li>
+              פייסבוק:{" "}
+              <a href={SOCIAL_PROFILES.facebook} className="text-cyan-300" target="_blank" rel="noopener noreferrer">
+                הדף של 3AI
+              </a>
             </li>
             <li>מיקום: תל אביב, ישראל</li>
           </ul>

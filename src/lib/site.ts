@@ -56,3 +56,8 @@ export const KNOWS_ABOUT = [
   "OpenAI",
   "Gemini",
 ];
+
+/** The company's profiles elsewhere. Listed in the Organization schema (sameAs) and the footer. */
+export const SOCIAL_PROFILES = {
+  facebook: "https://www.facebook.com/share/1PZZ4YVjuG/",
+} as const;

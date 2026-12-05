@@ -7,7 +7,7 @@ import VisitTracker from "@/components/VisitTracker";
 import "./globals.css";
 import "./theme-light.css";
 import { THEME_SCRIPT } from "@/components/theme/themeScript";
-import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, ENTITY_SUMMARY, KEYWORDS, KNOWS_ABOUT, PHONE_E164, SITE_NAME, SITE_URL, WHATSAPP_URL } from "@/lib/site";
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, ENTITY_SUMMARY, KEYWORDS, KNOWS_ABOUT, PHONE_E164, SITE_NAME, SITE_URL, SOCIAL_PROFILES, WHATSAPP_URL } from "@/lib/site";
 import { services } from "@/lib/services-data";
 
 const heebo = Heebo({
@@ -105,7 +105,7 @@ const organizationJsonLd = {
         },
         { "@type": "ContactPoint", contactType: "customer support", url: WHATSAPP_URL, availableLanguage: ["Hebrew", "English"] },
       ],
-      sameAs: [WHATSAPP_URL],
+      sameAs: [...Object.values(SOCIAL_PROFILES), WHATSAPP_URL],
       hasOfferCatalog: {
         "@type": "OfferCatalog",
         name: "שירותי AI לעסקים",
