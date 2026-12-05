@@ -16,6 +16,7 @@ export const metadata: Metadata = {
     "מי זה 3AI (AIAIAI): חברה ישראלית מתל אביב שבונה סוכני AI שמחוברים למערכות העסק, בוט וואטסאפ, סוכן קולי, חיבורי API ו-MCP ואוטומציות. איך אנחנו עובדים, עם מי, ובאילו טכנולוגיות.",
   alternates: { canonical: "/about" },
   openGraph: { url: "/about", title: "אודות 3AI", type: "profile", locale: "he_IL" },
+  twitter: { card: "summary_large_image", title: "אודות 3AI: סוכני AI ובוטים לוואטסאפ לעסקים" },
 };
 
 const facts = [
