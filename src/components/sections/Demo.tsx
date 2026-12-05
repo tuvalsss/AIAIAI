@@ -624,6 +624,16 @@ export default function Demo() {
   const [activeTab, setActiveTab] = useState("whatsapp");
   const { ref, inView } = useInView({ threshold: 0.1, triggerOnce: true });
 
+  // A service window can ask for a specific demo ("show me an example").
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const tab = (e as CustomEvent<string>).detail;
+      if (TABS.some((t) => t.id === tab)) setActiveTab(tab);
+    };
+    window.addEventListener("demo:open", onOpen);
+    return () => window.removeEventListener("demo:open", onOpen);
+  }, []);
+
   return (
     <section id="demo" className="relative py-24 overflow-hidden" ref={ref}>
       <div className="absolute inset-0 bg-gradient-to-b from-[#030712] via-[#080d1a] to-[#030712]" />
@@ -684,6 +694,7 @@ export default function Demo() {
           initial={{ opacity: 0, scale: 0.97 }}
           animate={inView ? { opacity: 1, scale: 1 } : {}}
           transition={{ delay: 0.3 }}
+          id="demo-box"
           className="max-w-xl mx-auto"
         >
           <div

@@ -34,7 +34,7 @@ export default function Modal({ open, onClose, children, maxWidth = "max-w-2xl" 
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+            className="absolute inset-0 bg-black/75"
           />
 
           {/* Panel */}
@@ -43,7 +43,7 @@ export default function Modal({ open, onClose, children, maxWidth = "max-w-2xl" 
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: 20 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className={`relative w-full ${maxWidth} glass rounded-2xl border border-white/10 shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto`}
+            className={`relative w-full ${maxWidth} bg-[#0a0f1e] rounded-2xl border border-white/10 shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto`}
           >
             <button
               onClick={onClose}

@@ -15,7 +15,7 @@ export default function WhatsAppFloat() {
             initial={{ opacity: 0, y: 10, scale: 0.8 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.8 }}
-            className="absolute bottom-16 left-0 glass rounded-2xl p-4 w-56 shadow-xl border border-green-500/20"
+            className="absolute bottom-16 left-0 bg-[#0b1120] rounded-2xl p-4 w-56 shadow-xl border border-green-500/20"
           >
             <button
               onClick={() => setShowTooltip(false)}

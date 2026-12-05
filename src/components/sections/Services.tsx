@@ -6,9 +6,10 @@ import { useInView } from "react-intersection-observer";
 import {
   MessageSquare, BarChart3, Zap, Settings, Users,
   Database, Workflow, Brain, ShieldCheck, Calendar, Star, ArrowLeft,
-  CheckCircle, Clock, Plug, FileSearch, Lock, Server,
+  CheckCircle, Clock, Plug, FileSearch, Lock, Server, PlayCircle, Eye,
 } from "lucide-react";
 import Modal from "@/components/ui/Modal";
+import ServiceExample, { type ServiceExampleData } from "@/components/sections/ServiceExample";
 import Link from "next/link";
 
 type Service = {
@@ -27,6 +28,10 @@ type Service = {
     process: { step: string; desc: string }[];
     cta: string;
   };
+  /** A short played-out example shown at the bottom of the service window. */
+  example: ServiceExampleData;
+  /** Which tab of the live demo (#demo) shows this kind of thing. */
+  demo: { tab: "whatsapp" | "leads" | "content"; label: string };
 };
 
 const services: Service[] = [
@@ -58,6 +63,19 @@ const services: Service[] = [
       ],
       cta: "רוצה בוט שמחובר למערכות שלך?",
     },
+    example: {
+      kind: "chat",
+      title: "מספרה של דנה · WhatsApp",
+      lines: [
+        { from: "user", text: "היי, יש תור לתספורת ביום חמישי אחה״צ?" },
+        { from: "sys", text: "📅 בודק זמינות ביומן Google…" },
+        { from: "bot", text: "היי מיכל 👋 ביום חמישי יש פנוי ב-16:00, 17:30 או 18:15. מה מתאים לך?" },
+        { from: "user", text: "17:30 מעולה" },
+        { from: "sys", text: "✓ נקבע ביומן · תזכורת תישלח יום לפני" },
+        { from: "bot", text: "סגור! קבעתי לך ליום חמישי ב-17:30 ✂️\nאשלח תזכורת יום לפני. אם משהו משתנה פשוט תכתבי לי כאן." },
+      ],
+    },
+    demo: { tab: "whatsapp", label: "נסה בעצמך: דבר עם הבוט" },
   },
   {
     icon: Server,
@@ -87,6 +105,18 @@ const services: Service[] = [
       ],
       cta: "רוצה לחבר AI למערכת שלך?",
     },
+    example: {
+      kind: "agent",
+      title: "Claude מחובר ל-CRM דרך MCP",
+      lines: [
+        { from: "user", text: "תפתח קריאת שירות לאורן מערכות על תקלה במדפסת. דחוף." },
+        { from: "sys", text: "crm.find_customer(\"אורן מערכות\") → לקוח #1182" },
+        { from: "sys", text: "tickets.create(customer=1182, priority=high) → קריאה 5531" },
+        { from: "sys", text: "הרשאה tickets:write ✓ · נרשם ביומן הפעולות" },
+        { from: "bot", text: "פתחתי קריאה 5531 בעדיפות גבוהה לאורן מערכות ושייכתי לטכנאי התורן. לשלוח ללקוח עדכון בוואטסאפ?" },
+      ],
+    },
+    demo: { tab: "whatsapp", label: "נסה בעצמך: שאל את הסוכן" },
   },
   {
     icon: Database,
@@ -116,6 +146,17 @@ const services: Service[] = [
       ],
       cta: "רוצה ש-AI יענה מהנתונים שלך?",
     },
+    example: {
+      kind: "agent",
+      title: "שאלה בעברית, תשובה מהמסד",
+      lines: [
+        { from: "user", text: "כמה הזמנות היו החודש מתל אביב, ומה הממוצע?" },
+        { from: "sys", text: "SELECT count(*), avg(total) FROM orders WHERE city='תל אביב' AND month=12 · 41ms" },
+        { from: "sys", text: "הרשאה: קריאה בלבד ✓" },
+        { from: "bot", text: "החודש היו 312 הזמנות מתל אביב, בממוצע ₪284 להזמנה. זה 18% יותר מנובמבר. רוצה פירוק לפי מוצר?" },
+      ],
+    },
+    demo: { tab: "whatsapp", label: "נסה בעצמך: שאל את הסוכן" },
   },
   {
     icon: Workflow,
@@ -145,6 +186,19 @@ const services: Service[] = [
       ],
       cta: "רוצה לחסוך שעות כל שבוע?",
     },
+    example: {
+      kind: "flow",
+      title: "ליד חדש מהאתר, בלי לגעת",
+      lines: [
+        { from: "sys", text: "📥 טופס חדש באתר: יוסי, מכון כושר, מתעניין בבוט" },
+        { from: "sys", text: "🤖 AI: ציון ליד 86/100 · כוונת רכישה גבוהה" },
+        { from: "sys", text: "🗂️ Monday: נוצר ליד ושויך לנציג מכירות" },
+        { from: "sys", text: "💬 WhatsApp ליוסי: \"היי יוסי, קיבלנו! נחזור אליך היום עד 14:00\"" },
+        { from: "sys", text: "🔔 התראה לצוות: ליד חם 🔥" },
+        { from: "bot", text: "כל זה קרה תוך 6 שניות, בלי שאף אחד העתיק נתונים ידנית." },
+      ],
+    },
+    demo: { tab: "leads", label: "נסה בעצמך: ניתוח ליד חי" },
   },
   {
     icon: BarChart3,
@@ -174,6 +228,17 @@ const services: Service[] = [
       ],
       cta: "רוצה לראות את העסק במסך אחד?",
     },
+    example: {
+      kind: "agent",
+      title: "שואלים את הדשבורד",
+      lines: [
+        { from: "user", text: "למה ההכנסות ירדו השבוע?" },
+        { from: "sys", text: "שולף נתונים: חנות · Google Ads · CRM" },
+        { from: "bot", text: "ההכנסות ירדו 12%. הסיבה העיקרית: קמפיין \"חורף\" נעצר ביום שני כי התקציב נגמר, והתנועה מהקמפיין ירדה ב-30%." },
+        { from: "bot", text: "המלצה: להחזיר תקציב של ₪150 ליום. רוצה שאכין דוח לשבוע שעבר להשוואה?" },
+      ],
+    },
+    demo: { tab: "leads", label: "נסה בעצמך: ניתוח AI חי" },
   },
   {
     icon: Brain,
@@ -203,6 +268,17 @@ const services: Service[] = [
       ],
       cta: "ספר לנו על המערכת שאתה צריך",
     },
+    example: {
+      kind: "agent",
+      title: "AI פנימי עם הרשאות",
+      lines: [
+        { from: "user", text: "תייצא לי את כל הלקוחות עם מספרי תעודת זהות" },
+        { from: "sys", text: "בדיקת הרשאות: export:pii ✗ (תפקיד: נציג שירות)" },
+        { from: "bot", text: "אין לך הרשאה לייצא מידע מזהה. אוכל לתת רשימה בלי ת״ז, או לבקש אישור ממנהל. מה עדיף?" },
+        { from: "sys", text: "🔒 נרשם בלוג אבטחה · התראה למנהל" },
+      ],
+    },
+    demo: { tab: "content", label: "נסה בעצמך: יוצר תוכן AI" },
   },
 ];
 
@@ -218,10 +294,25 @@ const highlights = [
 ];
 
 function ServiceModal({ service, onClose }: { service: Service; onClose: () => void }) {
-  const scrollToContact = () => {
+  const goTo = (selector: string) => {
     onClose();
     setTimeout(() => {
-      document.querySelector("#contact")?.scrollIntoView({ behavior: "smooth" });
+      document.querySelector(selector)?.scrollIntoView({ behavior: "smooth" });
+    }, 300);
+  };
+  const openDemo = () => {
+    // The live demo switches to the matching tab, then we scroll its window just below the navbar.
+    window.dispatchEvent(new CustomEvent("demo:open", { detail: service.demo.tab }));
+    onClose();
+    setTimeout(() => {
+      // offsetTop ignores the box's entrance transform, so the target does not drift.
+      let el = document.getElementById("demo-box") as HTMLElement | null;
+      let top = 0;
+      while (el) {
+        top += el.offsetTop;
+        el = el.offsetParent as HTMLElement | null;
+      }
+      window.scrollTo({ top: Math.max(0, top - (window.innerWidth >= 768 ? 110 : 84)), behavior: "smooth" });
     }, 300);
   };
 
@@ -283,10 +374,24 @@ function ServiceModal({ service, onClose }: { service: Service; onClose: () => v
           </div>
         </div>
 
-        <button onClick={scrollToContact} className="w-full btn-primary flex items-center justify-center gap-2 py-3">
-          <Zap className="w-4 h-4" />
-          {service.details.cta}
-        </button>
+        <div>
+          <h3 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
+            <Eye className="w-4 h-4 text-green-400" />
+            ככה זה נראה בפועל
+          </h3>
+          <ServiceExample example={service.example} />
+        </div>
+
+        <div className="grid sm:grid-cols-2 gap-3 pt-1">
+          <button onClick={openDemo} className="btn-secondary flex items-center justify-center gap-2 py-3">
+            <PlayCircle className="w-4 h-4" />
+            {service.demo.label}
+          </button>
+          <button onClick={() => goTo("#contact")} className="btn-primary flex items-center justify-center gap-2 py-3">
+            <Zap className="w-4 h-4" />
+            {service.details.cta}
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -373,7 +478,7 @@ export default function Services() {
                   onClick={() => setActiveService(service)}
                   className={`flex items-center gap-1.5 text-sm font-semibold transition-all group-hover:gap-2.5 bg-gradient-to-r ${service.color} bg-clip-text text-transparent hover:opacity-80`}
                 >
-                  איך זה עובד
+                  איך זה עובד + דוגמה
                   <ArrowLeft className="w-4 h-4" style={{ color: "rgba(0,245,255,0.8)" }} />
                 </button>
               </div>
