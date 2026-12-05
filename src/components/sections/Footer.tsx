@@ -5,9 +5,8 @@ import { Heart } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
-import { useAbout } from "@/components/layout/AboutContext";
 
-type FooterLink = { label: string; href: string; internal: boolean; isAbout?: boolean };
+type FooterLink = { label: string; href: string; internal: boolean };
 
 const footerLinks: Record<string, FooterLink[]> = {
   "שירותים": [
@@ -21,7 +20,7 @@ const footerLinks: Record<string, FooterLink[]> = {
     { label: "כל השירותים", href: "/services", internal: false },
   ],
   "חברה": [
-    { label: "אודות", href: "", internal: false, isAbout: true },
+    { label: "אודות", href: "/about", internal: false },
     { label: "לקוחות", href: "#testimonials", internal: true },
     { label: "פתרונות לפי תחום", href: "/industries", internal: false },
     { label: "דמו", href: "#demo", internal: true },
@@ -53,7 +52,6 @@ const socials = [
 ];
 
 export default function Footer() {
-  const { setOpen: setAboutOpen } = useAbout();
   const router = useRouter();
   const pathname = usePathname();
 
@@ -143,14 +141,7 @@ export default function Footer() {
               <ul className="space-y-2">
                 {links.map((link) => (
                   <li key={link.label}>
-                    {link.isAbout ? (
-                      <button
-                        onClick={() => setAboutOpen(true)}
-                        className="text-slate-500 hover:text-cyan-400 transition-colors text-sm"
-                      >
-                        {link.label}
-                      </button>
-                    ) : link.internal ? (
+                    {link.internal ? (
                       <button
                         onClick={() => scrollTo(link.href)}
                         className="text-slate-500 hover:text-cyan-400 transition-colors text-sm"

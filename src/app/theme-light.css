@@ -21,6 +21,7 @@ html.light .bg-white\/\[0\.08\]:not(.theme-lock,.theme-lock *){background-color:
 html.light .border-white\/10:not(.theme-lock,.theme-lock *){border-color:rgb(15 23 42 / 0.09)}
 html.light .border-white\/15:not(.theme-lock,.theme-lock *){border-color:rgb(15 23 42 / 0.135)}
 html.light .border-white\/20:not(.theme-lock,.theme-lock *){border-color:rgb(15 23 42 / 0.18)}
+html.light .border-white\/35:not(.theme-lock,.theme-lock *){border-color:rgb(15 23 42 / 0.2)}
 html.light .border-white\/40:not(.theme-lock,.theme-lock *){border-color:rgb(15 23 42 / 0.2)}
 html.light .border-white\/5:not(.theme-lock,.theme-lock *){border-color:rgb(15 23 42 / 0.08)}
 html.light .border-white\/\[0\.06\]:not(.theme-lock,.theme-lock *){border-color:rgb(15 23 42 / 0.08)}

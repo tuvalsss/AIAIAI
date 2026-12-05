@@ -96,9 +96,12 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         inLanguage: "he-IL",
         articleSection: post.category,
         mainEntityOfPage: `${SITE_URL}/blog/${post.slug}`,
-        author: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+        author: { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: SITE_NAME, url: `${SITE_URL}/about` },
         publisher: { "@id": `${SITE_URL}/#organization` },
+        isPartOf: { "@id": `${SITE_URL}/#website` },
         image: `${SITE_URL}/opengraph-image`,
+        wordCount: post.content.split(/\s+/).filter(Boolean).length,
+        keywords: [post.category, post.badge].filter(Boolean).join(", "),
       },
       {
         "@type": "BreadcrumbList",

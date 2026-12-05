@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Image from "next/image";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { Phone, Menu, X, Zap, MapPin, Users, Building2, Heart, Star, CheckCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -113,6 +114,9 @@ function AboutModal({ onClose }: { onClose: () => void }) {
           <Zap className="w-4 h-4" />
           בואו נדבר, שיחת אפיון חינם
         </button>
+        <Link href="/about" onClick={onClose} className="block text-center text-sm text-cyan-300 hover:text-cyan-200 underline underline-offset-4">
+          לעמוד האודות המלא
+        </Link>
       </div>
     </div>
   );

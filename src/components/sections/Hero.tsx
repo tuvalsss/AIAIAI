@@ -231,7 +231,7 @@ export default function Hero() {
               className="inline-flex items-center gap-2 bg-cyan-500/10 border border-cyan-500/30 rounded-full px-4 py-2 mb-6"
             >
               <Sparkles className="w-4 h-4 text-cyan-400" />
-              <span className="text-sm text-cyan-300 font-medium">סוכני AI · חיבורי API ו-MCP · מסדי נתונים</span>
+              <span className="text-sm text-cyan-300 font-medium">3AI · סוכני AI, בוט וואטסאפ וחיבורי MCP לעסקים</span>
             </motion.div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-[3.4rem] font-black leading-tight mb-4 text-white">

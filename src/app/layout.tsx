@@ -7,7 +7,8 @@ import VisitTracker from "@/components/VisitTracker";
 import "./globals.css";
 import "./theme-light.css";
 import { THEME_SCRIPT } from "@/components/theme/themeScript";
-import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, KEYWORDS, PHONE_E164, SITE_NAME, SITE_URL } from "@/lib/site";
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, ENTITY_SUMMARY, KEYWORDS, KNOWS_ABOUT, PHONE_E164, SITE_NAME, SITE_URL, WHATSAPP_URL } from "@/lib/site";
+import { services } from "@/lib/services-data";
 
 const heebo = Heebo({
   subsets: ["hebrew", "latin"],
@@ -78,29 +79,40 @@ const organizationJsonLd = {
       "@type": ["Organization", "ProfessionalService"],
       "@id": `${SITE_URL}/#organization`,
       name: SITE_NAME,
-      alternateName: ["AIAIAI", "אייאייאיי", "3AI פתרונות AI"],
+      legalName: SITE_NAME,
+      alternateName: ["AIAIAI", "אייאייאיי", "3AI סוכני AI לעסקים", "3ai.co.il"],
       url: SITE_URL,
-      logo: `${SITE_URL}/icon-512.png`,
+      logo: { "@type": "ImageObject", "@id": `${SITE_URL}/#logo`, url: `${SITE_URL}/icon-512.png`, width: 512, height: 512, caption: SITE_NAME },
       image: `${SITE_URL}/og-square.jpg`,
-      description: DEFAULT_DESCRIPTION,
+      description: ENTITY_SUMMARY,
+      disambiguatingDescription: "חברת פיתוח ישראלית מתל אביב לסוכני AI ובוטים לוואטסאפ לעסקים, באתר 3ai.co.il.",
+      slogan: "AI שמחובר למערכות של העסק שלך. לא עוד צ'אטבוט.",
       telephone: PHONE_E164,
-      address: { "@type": "PostalAddress", addressLocality: "Tel Aviv", addressCountry: "IL" },
+      address: { "@type": "PostalAddress", addressLocality: "תל אביב", addressRegion: "תל אביב", addressCountry: "IL" },
       areaServed: { "@type": "Country", name: "Israel" },
       priceRange: "₪₪",
+      currenciesAccepted: "ILS",
       knowsLanguage: ["he", "en"],
-      sameAs: ["https://wa.me/972508699828"],
+      knowsAbout: KNOWS_ABOUT,
+      contactPoint: [
+        {
+          "@type": "ContactPoint",
+          contactType: "sales",
+          telephone: PHONE_E164,
+          areaServed: "IL",
+          availableLanguage: ["Hebrew", "English"],
+          url: `${SITE_URL}/#contact`,
+        },
+        { "@type": "ContactPoint", contactType: "customer support", url: WHATSAPP_URL, availableLanguage: ["Hebrew", "English"] },
+      ],
+      sameAs: [WHATSAPP_URL],
       hasOfferCatalog: {
         "@type": "OfferCatalog",
         name: "שירותי AI לעסקים",
-        itemListElement: [
-          "בוט WhatsApp לעסקים",
-          "סוכני AI מחוברים למערכות",
-          "חיבורי API ושרתי MCP",
-          "חיבור AI למסדי נתונים ושליפת נתונים",
-          "אוטומציות עסקיות",
-          "Dashboard AI",
-          "פיתוח מערכות AI מותאמות",
-        ].map((name) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name } })),
+        itemListElement: services.map((s) => ({
+          "@type": "Offer",
+          itemOffered: { "@type": "Service", name: s.name, url: `${SITE_URL}/services/${s.slug}`, description: s.metaDescription },
+        })),
       },
     },
     {
@@ -108,6 +120,8 @@ const organizationJsonLd = {
       "@id": `${SITE_URL}/#website`,
       url: SITE_URL,
       name: SITE_NAME,
+      alternateName: "AIAIAI",
+      description: DEFAULT_DESCRIPTION,
       inLanguage: "he-IL",
       publisher: { "@id": `${SITE_URL}/#organization` },
     },
