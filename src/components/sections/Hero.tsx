@@ -3,13 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import dynamic from "next/dynamic";
-import IdleMount from "@/components/hero/IdleMount";
 import {
   Phone, Play, ChevronDown, Sparkles, Zap, Bot, CheckCircle,
   Database, MessageSquare, Calendar, Plug, Lock, Workflow,
 } from "lucide-react";
 
-// three.js cube field: separate lazy chunk, client-only, mounted after load + idle.
+// three.js cube field: separate lazy chunk, client-only. Starts as soon as the page hydrates,
+// while the loader still covers the screen, so it is already running when the page appears.
 const CubeField = dynamic(() => import("@/components/hero/CubeField"), { ssr: false });
 
 const PARTICLE_COUNT = 32;
@@ -160,7 +160,7 @@ function SystemsPanel() {
   }, [shown]);
 
   return (
-    <div className="relative glass rounded-2xl border border-cyan-500/20 overflow-hidden p-4 sm:p-5">
+    <div className="relative glass glass-blur rounded-2xl border border-cyan-500/20 overflow-hidden p-4 sm:p-5">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-violet-600 flex items-center justify-center">
@@ -216,10 +216,10 @@ export default function Hero() {
     <section className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-[#030712]">
       <div className="absolute inset-0 bg-hero-gradient opacity-60" />
       <div className="absolute inset-0 grid-bg" />
-      <IdleMount><CubeField /></IdleMount>
+      <CubeField />
       <ParticleCanvas />
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-blue-900/15 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute top-1/4 right-1/4 w-[350px] h-[350px] bg-violet-900/15 rounded-full blur-[90px] pointer-events-none" />
+      <div className="hidden md:block absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-blue-900/15 rounded-full blur-[140px] pointer-events-none" />
+      <div className="hidden md:block absolute top-1/4 right-1/4 w-[350px] h-[350px] bg-violet-900/15 rounded-full blur-[90px] pointer-events-none" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-16 w-full">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
@@ -305,7 +305,7 @@ export default function Hero() {
               transition={{ duration: 0.8, delay: 0.3 }}
               className="relative max-w-lg mx-auto"
             >
-              <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/20 to-violet-500/20 blur-3xl rounded-3xl" />
+              <div className="hidden md:block absolute inset-0 bg-gradient-to-r from-cyan-500/20 to-violet-500/20 blur-3xl rounded-3xl" />
               <div className="relative">
                 <SystemsPanel />
               </div>

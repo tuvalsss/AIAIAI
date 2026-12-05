@@ -72,7 +72,7 @@ export default function Contact() {
     <section id="contact" className="relative py-24 overflow-hidden bg-[#030712]" ref={ref}>
       <div className="absolute inset-0 grid-bg opacity-50" />
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-500/30 to-transparent" />
-      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[500px] h-[300px] bg-violet-900/15 rounded-full blur-[100px]" />
+      <div className="hidden md:block absolute bottom-0 left-1/2 -translate-x-1/2 w-[500px] h-[300px] bg-violet-900/15 rounded-full blur-[100px]" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div

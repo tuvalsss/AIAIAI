@@ -165,7 +165,7 @@ export default function Navbar() {
           mobileOpen
             ? "bg-white border-b border-slate-200 shadow-2xl md:bg-[#030712]/90 md:border-white/5"
             : scrolled
-              ? "bg-[#030712]/90 backdrop-blur-xl border-b border-white/5 shadow-2xl"
+              ? "bg-[#030712]/95 md:bg-[#030712]/90 md:backdrop-blur-xl border-b border-white/5 shadow-2xl"
               : "bg-transparent"
         )}
       >

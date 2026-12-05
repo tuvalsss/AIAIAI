@@ -12,10 +12,10 @@ function pickTier(): CubeTier {
   const weak = cores <= 4 || memory <= 4;
 
   if (small) {
-    return { maxCubes: weak ? 420 : 620, targetCols: weak ? 9 : 11, dpr: 1.25, antialias: !weak, touch: true };
+    return { maxCubes: weak ? 360 : 520, targetCols: weak ? 9 : 10, dpr: 1, antialias: false, touch: true, maxFps: 30 };
   }
   if (w < 1200 || weak) {
-    return { maxCubes: weak ? 1000 : 1400, targetCols: weak ? 20 : 24, dpr: 1.5, antialias: true, touch };
+    return { maxCubes: weak ? 1000 : 1400, targetCols: weak ? 20 : 24, dpr: touch ? 1.25 : 1.5, antialias: !touch, touch, maxFps: touch ? 30 : 0 };
   }
   return { maxCubes: 2200, targetCols: 32, dpr: 1.5, antialias: true, touch };
 }
@@ -34,6 +34,14 @@ function webglAvailable() {
  * Renders nothing visible until the first WebGL frame, so the static .grid-bg
  * underneath remains the fallback (reduced motion, no WebGL, errors).
  */
+/** Tells the page loader (Preloader) the hero is ready, or that there is nothing to wait for. */
+function signalReady() {
+  const w = window as Window & { __cubeReady?: boolean };
+  if (w.__cubeReady) return;
+  w.__cubeReady = true;
+  window.dispatchEvent(new Event("cube-ready"));
+}
+
 export default function CubeField() {
   const hostRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
@@ -41,12 +49,20 @@ export default function CubeField() {
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !webglAvailable()) return;
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (saveData || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !webglAvailable()) {
+      signalReady();
+      return;
+    }
     let engine: CubeEngine | null = null;
     try {
-      engine = new CubeEngine(host, pickTier(), () => setReady(true));
+      engine = new CubeEngine(host, pickTier(), () => {
+        setReady(true);
+        signalReady();
+      });
     } catch {
       engine = null;
+      signalReady();
     }
     return () => engine?.dispose();
   }, []);

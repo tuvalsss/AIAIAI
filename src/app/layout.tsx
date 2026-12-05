@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Heebo } from "next/font/google";
 import Script from "next/script";
 import SiteAnalytics from "@/components/SiteAnalytics";
+import Preloader from "@/components/Preloader";
 import VisitTracker from "@/components/VisitTracker";
 import "./globals.css";
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, KEYWORDS, PHONE_E164, SITE_NAME, SITE_URL } from "@/lib/site";
@@ -118,6 +119,7 @@ export default function RootLayout({
   return (
     <html lang="he" dir="rtl" className="dark">
       <body suppressHydrationWarning className={`${heebo.variable} font-heebo bg-[#030712] text-slate-100 antialiased`}>
+        <Preloader />
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:right-4 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-cyan-500 focus:text-white focus:rounded-lg focus:font-bold"

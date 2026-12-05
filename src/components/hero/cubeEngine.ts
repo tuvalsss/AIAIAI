@@ -21,6 +21,8 @@ export interface CubeTier {
   /** devicePixelRatio cap. */
   dpr: number;
   antialias: boolean;
+  /** Frame-rate cap (phones: 30, so taps and scrolling stay smooth). 0 = display rate. */
+  maxFps?: number;
   /** Touch-first device: no mouse parallax, slightly dimmer logo. */
   touch: boolean;
 }
@@ -708,6 +710,9 @@ export class CubeEngine {
   private frame = (now: number) => {
     if (!this.running) return;
     this.raf = requestAnimationFrame(this.frame);
+    // Skip frames above the cap; the small slack keeps 60Hz screens at an even 30.
+    const cap = this.tier.maxFps;
+    if (cap && this.firstFrameDone && now - this.lastFrame < 1000 / cap - 4) return;
     const rawDt = (now - this.lastFrame) / 1000;
     this.lastFrame = now;
     const dt = Math.min(Math.max(rawDt, 0), 1 / 20);

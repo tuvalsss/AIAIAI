@@ -59,12 +59,22 @@ body {
   border-radius: 3px;
 }
 
-/* Glassmorphism */
+/* Glassmorphism. Most cards sit on the flat page background, where a backdrop blur shows
+   nothing but costs a redraw on every frame (worst on phones), so it is a plain fill. */
 .glass {
-  background: rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(255, 255, 255, 0.045);
   border: 1px solid rgba(255, 255, 255, 0.08);
+}
+/* Real blur only where something moves behind it (the hero panel), and only on desktop. */
+.glass-blur {
+  background: rgba(8, 12, 26, 0.72);
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .glass-blur {
+    background: rgba(255, 255, 255, 0.04);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
 }
 
 .glass-hover {
