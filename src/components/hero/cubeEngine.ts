@@ -145,7 +145,7 @@ void main() {
     float gm = max(vGlow.r, max(vGlow.g, vGlow.b));
     vec3 gc = gm > 0.001 ? vGlow / gm : rim;
     vec3 ink = mix(rim, gc, step(0.001, gm)) * 0.82;
-    float k = clamp(edge * (0.45 + gm) + gm * (0.22 + bevel * 0.3 + vFill * 1.4) + fres * 0.12, 0.0, 0.92);
+    float k = clamp(edge * (0.34 + gm) + gm * (0.22 + bevel * 0.3 + vFill * 1.4) + fres * 0.12, 0.0, 0.92);
     col = mix(lc, ink, k);
   }
 

@@ -43,10 +43,13 @@ export default function Modal({ open, onClose, children, maxWidth = "max-w-2xl" 
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: 20 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
+            role="dialog"
+            aria-modal="true"
             className={`relative w-full ${maxWidth} bg-[#0a0f1e] rounded-2xl border border-white/10 shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto`}
           >
             <button
               onClick={onClose}
+              aria-label="סגירה"
               className="absolute top-4 left-4 z-10 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors"
             >
               <X className="w-4 h-4 text-white" />

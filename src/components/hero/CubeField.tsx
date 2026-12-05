@@ -80,7 +80,7 @@ export default function CubeField() {
         ready ? "opacity-100" : "opacity-0"
       }`}
     >
-      <div ref={hostRef} className="absolute inset-0" />
+      <div ref={hostRef} className="cube-host absolute inset-0" />
       {/* Readability: soften the field behind the text column and fade the edges into the page. */}
       <div
         className="absolute inset-0 hidden lg:block"

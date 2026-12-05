@@ -14,12 +14,13 @@ type Client = {
   name: string;
   url?: string;
   latin?: boolean;
-  logo?: { src: string; width: number; height: number };
+  /** onDark: the logo is drawn for a dark background (light theme shows an inverted version). */
+  logo?: { src: string; width: number; height: number; onDark?: boolean };
 };
 
 const clients: Client[] = [
   { name: "RNT Games", url: "https://rntgames.com", latin: true, logo: { src: "/clients/rnt-games.webp", width: 250, height: 160 } },
-  { name: "Esheg Ltd", url: "https://eshegsys.co.il", latin: true, logo: { src: "/clients/esheg.webp", width: 234, height: 160 } },
+  { name: "Esheg Ltd", url: "https://eshegsys.co.il", latin: true, logo: { src: "/clients/esheg.webp", width: 234, height: 160, onDark: true } },
   { name: "אילן בר חנין" },
   { name: "יצחקי גרופ" },
 ];
@@ -111,7 +112,7 @@ export default function Testimonials() {
                 width={c.logo.width}
                 height={c.logo.height}
                 sizes="80px"
-                className="h-12 w-auto opacity-80 group-hover:opacity-100 transition-opacity"
+                className={`h-12 w-auto opacity-80 group-hover:opacity-100 transition-opacity ${c.logo.onDark ? "logo-on-dark" : ""}`}
               />
             ) : (
               <span
@@ -149,7 +150,7 @@ export default function Testimonials() {
               <div className="relative flex flex-col flex-1">
                 <div className="flex items-center justify-between gap-3 mb-5 min-h-12">
                   {s.logo ? (
-                    <Image src={s.logo.src} alt={s.client} width={s.logo.width} height={s.logo.height} sizes="80px" className="h-12 w-auto" />
+                    <Image src={s.logo.src} alt={s.client} width={s.logo.width} height={s.logo.height} sizes="80px" className={`h-12 w-auto ${s.logo.onDark ? "logo-on-dark" : ""}`} />
                   ) : (
                     <span className="text-xl font-black text-white">{s.client}</span>
                   )}
