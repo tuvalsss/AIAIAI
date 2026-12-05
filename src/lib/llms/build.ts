@@ -39,7 +39,7 @@ ${ENTITY_SUMMARY_EN}
 - Pricing: published at ${SITE_URL}/pricing (prices before VAT)
 - Contact: phone ${PHONE_DISPLAY}, WhatsApp ${WHATSAPP_URL}, form at ${SITE_URL}/#contact
 - Free 20-minute scoping call; a written quote within 24 hours
-- Profiles: Facebook ${SOCIAL_PROFILES.facebook}
+- Profiles: LinkedIn ${SOCIAL_PROFILES.linkedin}, Facebook ${SOCIAL_PROFILES.facebook}
 `;
 }
 

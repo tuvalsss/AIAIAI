@@ -60,4 +60,5 @@ export const KNOWS_ABOUT = [
 /** The company's profiles elsewhere. Listed in the Organization schema (sameAs) and the footer. */
 export const SOCIAL_PROFILES = {
   facebook: "https://www.facebook.com/share/1PZZ4YVjuG/",
+  linkedin: "https://www.linkedin.com/company/3ai-israel/",
 } as const;

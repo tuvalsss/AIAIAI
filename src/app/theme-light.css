@@ -46,6 +46,7 @@ html.light .hover\:text-cyan-200:hover:not(.theme-lock,.theme-lock *){color:#155
 html.light .hover\:text-cyan-300:hover:not(.theme-lock,.theme-lock *){color:#155e75}
 html.light .hover\:text-cyan-400:hover:not(.theme-lock,.theme-lock *){color:#0e7490}
 html.light .hover\:text-green-400:hover:not(.theme-lock,.theme-lock *){color:#15803d}
+html.light .hover\:text-sky-400:hover:not(.theme-lock,.theme-lock *){color:#0369a1}
 html.light .hover\:text-violet-200:hover:not(.theme-lock,.theme-lock *){color:#5b21b6}
 html.light .hover\:text-white:hover:not(.theme-lock,.theme-lock *){color:#0f172a}
 @media (min-width:768px){html.light .md\:bg-\[\#030712\]\/90:not(.theme-lock,.theme-lock *){background-color:rgb(248 250 252 / 0.9)}}

@@ -215,6 +215,12 @@ export default function AboutPage() {
                 הדף של 3AI
               </a>
             </li>
+            <li>
+              לינקדאין:{" "}
+              <a href={SOCIAL_PROFILES.linkedin} className="text-cyan-300" target="_blank" rel="noopener noreferrer">
+                3AI ב-LinkedIn
+              </a>
+            </li>
             <li>מיקום: תל אביב, ישראל</li>
           </ul>
         </section>
