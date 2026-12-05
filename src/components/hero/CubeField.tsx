@@ -64,7 +64,13 @@ export default function CubeField() {
       engine = null;
       signalReady();
     }
-    return () => engine?.dispose();
+    const syncTheme = () => engine?.setTheme(document.documentElement.classList.contains("light"));
+    syncTheme();
+    window.addEventListener("themechange", syncTheme);
+    return () => {
+      window.removeEventListener("themechange", syncTheme);
+      engine?.dispose();
+    };
   }, []);
 
   return (
@@ -80,21 +86,21 @@ export default function CubeField() {
         className="absolute inset-0 hidden lg:block"
         style={{
           background:
-            "radial-gradient(ellipse 42% 58% at 76% 50%, rgba(3,7,18,0.62) 0%, rgba(3,7,18,0.3) 60%, rgba(3,7,18,0) 100%)",
+            "radial-gradient(ellipse 42% 58% at 76% 50%, rgba(var(--page-rgb),0.62) 0%, rgba(var(--page-rgb),0.3) 60%, rgba(var(--page-rgb),0) 100%)",
         }}
       />
       <div
         className="absolute inset-0 lg:hidden"
         style={{
           background:
-            "radial-gradient(ellipse 90% 55% at 60% 58%, rgba(3,7,18,0.48) 0%, rgba(3,7,18,0.3) 70%, rgba(3,7,18,0.18) 100%)",
+            "radial-gradient(ellipse 90% 55% at 60% 58%, rgba(var(--page-rgb),0.48) 0%, rgba(var(--page-rgb),0.3) 70%, rgba(var(--page-rgb),0.18) 100%)",
         }}
       />
       <div
         className="absolute inset-0"
         style={{
           background:
-            "linear-gradient(to bottom, rgba(3,7,18,0.85) 0%, rgba(3,7,18,0) 16%, rgba(3,7,18,0) 72%, rgba(3,7,18,1) 100%)",
+            "linear-gradient(to bottom, rgba(var(--page-rgb),0.85) 0%, rgba(var(--page-rgb),0) 16%, rgba(var(--page-rgb),0) 72%, rgba(var(--page-rgb),1) 100%)",
         }}
       />
     </div>

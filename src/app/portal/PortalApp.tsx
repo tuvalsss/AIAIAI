@@ -103,7 +103,7 @@ export default function PortalApp() {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div dir="rtl" className="min-h-screen bg-[#030712] text-slate-100">
+    <div dir="rtl" className="theme-lock min-h-screen bg-[#030712] text-slate-100">
       {children}
     </div>
   );

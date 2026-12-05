@@ -42,6 +42,8 @@ animation:pl-fill 2.6s cubic-bezier(.2,.7,.3,1) forwards}
 @keyframes pl-fill{to{width:92%}}
 @keyframes pl-pulse{50%{transform:scale(.94);opacity:.8}}
 @keyframes pl-auto{to{opacity:0;visibility:hidden;pointer-events:none}}
+html.light #preloader{background:#f8fafc}
+html.light #preloader .pl-bar{background:rgba(15,23,42,.08)}
 @media (prefers-reduced-motion:reduce){#preloader .pl-logo{animation:none}}
 `;
 

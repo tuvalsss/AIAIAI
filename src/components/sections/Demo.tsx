@@ -695,7 +695,7 @@ export default function Demo() {
           animate={inView ? { opacity: 1, scale: 1 } : {}}
           transition={{ delay: 0.3 }}
           id="demo-box"
-          className="max-w-xl mx-auto"
+          className="theme-lock max-w-xl mx-auto"
         >
           <div
             className="glass rounded-2xl border border-white/10 overflow-hidden shadow-2xl flex flex-col"

@@ -48,7 +48,7 @@ function Player({ example, onReplay }: { example: ServiceExampleData; onReplay: 
   const isChat = example.kind === "chat";
 
   return (
-    <div className="rounded-2xl border border-white/10 overflow-hidden">
+    <div className="theme-lock rounded-2xl border border-white/10 overflow-hidden">
       <div className={`flex items-center justify-between gap-2 px-4 py-2.5 ${isChat ? "bg-[#075e54]" : "bg-gradient-to-r from-[#0d1b3e] to-[#1e1040]"}`}>
         <div className="flex items-center gap-2 min-w-0">
           <div className={`w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 ${isChat ? "bg-white/20" : "bg-gradient-to-br from-cyan-500 to-violet-600"}`}>

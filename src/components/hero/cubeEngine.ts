@@ -111,6 +111,7 @@ uniform float uFogNear;
 uniform float uFogFar;
 uniform float uFade;
 uniform float uSpanX;
+uniform float uLight;
 varying vec3 vLocal;
 varying vec3 vNormalW;
 varying vec3 vWorld;
@@ -137,6 +138,16 @@ void main() {
   col += rim * fres * 0.22;
   col += (rim * 0.10 + vGlow) * edge;            // neon edges, pulse along waves
   col += vGlow * (0.16 + bevel * 0.25 + vFill);  // faces tint with the pulse / solid fill for the logo
+
+  if (uLight > 0.5) {
+    // Light page: pale slate cubes; the edges and pulses tint them instead of glowing.
+    vec3 lc = uBase * (0.78 + 0.22 * ndl) - vec3(0.10) * bevel;
+    float gm = max(vGlow.r, max(vGlow.g, vGlow.b));
+    vec3 gc = gm > 0.001 ? vGlow / gm : rim;
+    vec3 ink = mix(rim, gc, step(0.001, gm)) * 0.82;
+    float k = clamp(edge * (0.45 + gm) + gm * (0.22 + bevel * 0.3 + vFill * 1.4) + fres * 0.12, 0.0, 0.92);
+    col = mix(lc, ink, k);
+  }
 
   float d = length(cameraPosition - vWorld);
   float vis = (1.0 - smoothstep(uFogNear, uFogFar, d)) * uFade;
@@ -303,6 +314,7 @@ export class CubeEngine {
         uFogFar: { value: CAM_Z * 2.4 },
         uFade: { value: 0 },
         uSpanX: { value: 20 },
+        uLight: { value: 0 },
       },
     });
 
@@ -342,6 +354,15 @@ export class CubeEngine {
   }
 
   // ─── Lifecycle ──────────────────────────────────────────────────────────
+  /** Matches the cubes to the page theme. */
+  setTheme(light: boolean) {
+    this.material.uniforms.uLight.value = light ? 1 : 0;
+    const base = this.material.uniforms.uBase.value as Vector3;
+    if (light) base.set(0.84, 0.88, 0.95);
+    else base.set(0.05, 0.08, 0.15);
+    if (!this.running) this.renderer.render(this.scene, this.camera);
+  }
+
   dispose() {
     this.disposed = true;
     this.running = false;

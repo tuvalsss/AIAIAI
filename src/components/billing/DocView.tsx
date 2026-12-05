@@ -15,7 +15,7 @@ export default function DocView({ doc, id }: { doc: BillingDoc; id?: string }) {
     <div
       id={id}
       dir="rtl"
-      className="bg-white text-slate-900 w-full max-w-[794px] mx-auto px-10 py-10 text-[13px] leading-relaxed"
+      className="theme-lock bg-white text-slate-900 w-full max-w-[794px] mx-auto px-10 py-10 text-[13px] leading-relaxed"
       style={{ fontFamily: "var(--font-heebo), Arial, sans-serif" }}
     >
       {/* Header */}

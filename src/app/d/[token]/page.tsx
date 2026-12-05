@@ -18,7 +18,7 @@ export default async function DocPage({ params }: { params: Promise<{ token: str
   const doc = await findDocByToken(token).catch(() => null);
   if (!doc) notFound();
   return (
-    <div className="min-h-screen bg-slate-200 py-6 sm:py-10 px-2 print:bg-white print:p-0">
+    <div className="theme-lock min-h-screen bg-slate-200 py-6 sm:py-10 px-2 print:bg-white print:p-0">
       <DocActions number={doc.number} />
       <div className="shadow-xl print:shadow-none max-w-[794px] mx-auto">
         <DocView doc={doc} id="doc-page" />

@@ -193,7 +193,7 @@ function SystemsPanel() {
         ))}
       </div>
 
-      <div className="rounded-xl bg-[#060a16] border border-white/5 p-3 font-mono text-[10px] sm:text-[11px] leading-relaxed min-h-[150px]" dir="ltr">
+      <div className="theme-lock rounded-xl bg-[#060a16] border border-white/5 p-3 font-mono text-[10px] sm:text-[11px] leading-relaxed min-h-[150px]" dir="ltr">
         <div className="text-slate-600 mb-1">agent.log</div>
         {LOG_LINES.slice(0, shown).map((l, i) => (
           <motion.div key={i} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} className="flex gap-2">

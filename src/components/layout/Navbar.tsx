@@ -8,6 +8,7 @@ import { Phone, Menu, X, Zap, MapPin, Users, Building2, Heart, Star, CheckCircle
 import { cn } from "@/lib/utils";
 import Modal from "@/components/ui/Modal";
 import { useAbout } from "@/components/layout/AboutContext";
+import ThemeToggle from "@/components/theme/ThemeToggle";
 
 const navLinks = [
   { label: "שירותים", href: "/services" },
@@ -212,6 +213,7 @@ export default function Navbar() {
 
             {/* CTA + Phone */}
             <div className="hidden md:flex items-center gap-3">
+              <ThemeToggle />
               <a
                 href="tel:0508699828"
                 className="flex items-center gap-2 text-sm text-slate-300 hover:text-cyan-400 transition-colors"
@@ -228,16 +230,19 @@ export default function Navbar() {
               </button>
             </div>
 
-            {/* Mobile Menu Button */}
-            <button
-              className={cn("md:hidden p-2 transition-colors", mobileOpen ? "text-slate-700 hover:text-cyan-600" : "text-slate-300 hover:text-cyan-400")}
-              onClick={() => setMobileOpen(!mobileOpen)}
-              aria-label={mobileOpen ? "סגור תפריט" : "פתח תפריט"}
-              aria-expanded={mobileOpen}
-              aria-controls="mobile-menu"
-            >
-              {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
+            {/* Mobile: theme + menu buttons */}
+            <div className="md:hidden flex items-center gap-1">
+              <ThemeToggle className={mobileOpen ? "theme-toggle-on-white" : undefined} />
+              <button
+                className={cn("p-2 transition-colors", mobileOpen ? "text-slate-700 hover:text-cyan-600" : "text-slate-300 hover:text-cyan-400")}
+                onClick={() => setMobileOpen(!mobileOpen)}
+                aria-label={mobileOpen ? "סגור תפריט" : "פתח תפריט"}
+                aria-expanded={mobileOpen}
+                aria-controls="mobile-menu"
+              >
+                {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              </button>
+            </div>
           </div>
         </div>
 

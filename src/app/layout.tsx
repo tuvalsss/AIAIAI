@@ -5,6 +5,8 @@ import SiteAnalytics from "@/components/SiteAnalytics";
 import Preloader from "@/components/Preloader";
 import VisitTracker from "@/components/VisitTracker";
 import "./globals.css";
+import "./theme-light.css";
+import { THEME_SCRIPT } from "@/components/theme/themeScript";
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, KEYWORDS, PHONE_E164, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const heebo = Heebo({
@@ -61,7 +63,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#030712",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f8fafc" },
+    { media: "(prefers-color-scheme: dark)", color: "#030712" },
+  ],
   width: "device-width",
   initialScale: 1,
 };
@@ -117,7 +122,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="he" dir="rtl" className="dark">
+    <html lang="he" dir="rtl" className="dark" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body suppressHydrationWarning className={`${heebo.variable} font-heebo bg-[#030712] text-slate-100 antialiased`}>
         <Preloader />
         <a
