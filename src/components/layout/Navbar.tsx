@@ -175,14 +175,14 @@ export default function Navbar() {
               : "bg-transparent"
         )}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 xl:h-20">
+        <div className="max-w-[104rem] mx-auto px-4 sm:px-6 xl:px-5 2xl:px-10">
+          <div className="flex items-center justify-between h-16 xl:h-20 xl:gap-2 xl:whitespace-nowrap">
             {/* Logo */}
             <motion.div
               role="button"
               tabIndex={0}
               aria-label="לעמוד הבית"
-              className="flex items-center gap-2 cursor-pointer"
+              className="flex items-center gap-2 cursor-pointer xl:shrink-0"
               whileHover={{ scale: 1.02 }}
               onClick={() => isHome ? window.scrollTo({ top: 0, behavior: "smooth" }) : router.push("/")}
               onKeyDown={(e) => e.key === "Enter" && (isHome ? window.scrollTo({ top: 0, behavior: "smooth" }) : router.push("/"))}
@@ -199,11 +199,11 @@ export default function Navbar() {
             <LanguagePicker />
 
             {/* Desktop Nav */}
-            <div className="hidden xl:flex items-center gap-1">
+            <div className="hidden xl:flex items-center gap-0.5 2xl:gap-1">
               {/* About link */}
               <button
                 onClick={() => setAboutOpen(true)}
-                className="px-4 py-2 text-sm text-slate-300 hover:text-cyan-400 transition-colors duration-200 rounded-lg hover:bg-white/5 font-medium"
+                className="px-2 py-2 2xl:px-3 text-sm text-slate-300 hover:text-cyan-400 transition-colors duration-200 rounded-lg hover:bg-white/5 font-medium"
               >
                 אודות
               </button>
@@ -211,7 +211,7 @@ export default function Navbar() {
                 <button
                   key={link.href}
                   onClick={() => handleNav(link.href)}
-                  className="px-4 py-2 text-sm text-slate-300 hover:text-cyan-400 transition-colors duration-200 rounded-lg hover:bg-white/5 font-medium"
+                  className="px-2 py-2 2xl:px-3 text-sm text-slate-300 hover:text-cyan-400 transition-colors duration-200 rounded-lg hover:bg-white/5 font-medium"
                 >
                   {link.label}
                 </button>
@@ -219,7 +219,7 @@ export default function Navbar() {
             </div>
 
             {/* CTA + Phone */}
-            <div className="hidden xl:flex items-center gap-3">
+            <div className="hidden xl:flex shrink-0 items-center gap-2 2xl:gap-3">
               <ThemeToggle />
               <a
                 href="tel:0508699828"
@@ -230,7 +230,7 @@ export default function Navbar() {
               </a>
               <button
                 onClick={() => handleNav("#contact")}
-                className="btn-primary text-sm flex items-center gap-2"
+                className="btn-primary !px-4 2xl:!px-6 text-sm flex items-center gap-2"
               >
                 <Zap className="w-4 h-4" />
                 קבל ייעוץ חינם
