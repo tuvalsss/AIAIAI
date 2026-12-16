@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Heebo } from "next/font/google";
-import Script from "next/script";
 import SiteAnalytics from "@/components/SiteAnalytics";
 import Preloader from "@/components/Preloader";
 import VisitTracker from "@/components/VisitTracker";
@@ -130,6 +129,20 @@ const organizationJsonLd = {
 
 const GTAG_ID = process.env.NEXT_PUBLIC_GTAG_ID || "AW-18158835511";
 
+// Document URLs contain private tokens. Check the path before contacting Google.
+const GOOGLE_TAG_SCRIPT = `(function () {
+  if (location.pathname.startsWith('/d/')) return;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  window.gtag('js', new Date());
+  window.gtag('config', document.currentScript.dataset.adsId);
+
+  var script = document.createElement('script');
+  script.async = true;
+  script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-5N9GPTFS';
+  document.head.appendChild(script);
+})();`;
+
 export default function RootLayout({
   children,
 }: {
@@ -138,6 +151,7 @@ export default function RootLayout({
   return (
     <html lang="he" dir="rtl" className="dark" suppressHydrationWarning>
       <head>
+        <script data-ads-id={GTAG_ID} dangerouslySetInnerHTML={{ __html: GOOGLE_TAG_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body suppressHydrationWarning className={`${heebo.variable} font-heebo bg-[#030712] text-slate-100 antialiased`}>
@@ -153,14 +167,6 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
         />
-        <Script src={`https://www.googletagmanager.com/gtag/js?id=${GTAG_ID}`} strategy="lazyOnload" />
-        <Script id="gtag-init" strategy="lazyOnload">
-          {`window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-// Document links carry a secret token; never send them to Google.
-if (!location.pathname.startsWith('/d/')) gtag('config', '${GTAG_ID}');`}
-        </Script>
         <VisitTracker />
         {process.env.VERCEL === "1" && <SiteAnalytics />}
       </body>
