@@ -64,6 +64,7 @@ const perInstance = limiter(600, 60 * 60_000);
 const MAX_TOTAL_CHARS = 8000;
 
 type Body = {
+  language?: string;
   demo?: DemoKind;
   messages?: ChatMsg[];
   input?: string;
@@ -170,10 +171,12 @@ export async function POST(req: NextRequest) {
   const encoder = new TextEncoder();
 
   try {
+    const replyLanguage = body.language === "ru" ? "Russian" : body.language === "fr" ? "French" : body.language === "es" ? "Spanish" : "Hebrew";
+    const localeRule = `\nWrite user-facing text in ${replyLanguage}. Keep JSON field names and the status and urgency enums as specified.`;
     const stream = client.messages.stream({
       model: MODEL,
       max_tokens: demo === "leads" ? 700 : 500,
-      system: SYSTEM[demo] + GUARD,
+      system: SYSTEM[demo] + localeRule + GUARD,
       messages: buildProviderMessages(body, history, input),
       output_config: { effort: "low" },
     });

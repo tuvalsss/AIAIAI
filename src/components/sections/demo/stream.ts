@@ -37,7 +37,7 @@ export async function streamChat(payload: DemoPayload, onChunk: (text: string) =
     const res = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ ...payload, language: document.documentElement.lang }),
     });
     if (!res.ok || !res.body) throw new Error(`status ${res.status}`);
     const reader = res.body.getReader();

@@ -60,6 +60,14 @@ export default function Integrations() {
           </p>
         </motion.div>
 
+        <div id="cloud-solutions" className="mx-auto mb-12 max-w-3xl scroll-mt-28 text-center">
+          <h3 className="mb-2 text-xl font-bold text-white">פתרונות מבוססי Claude</h3>
+          <p className="text-slate-300">פתרונות ענן על <bdi>AWS</bdi> ו־<bdi>Google Cloud</bdi></p>
+          <p className="mt-2 text-sm leading-relaxed text-slate-400">
+            אנחנו מתאימים את הממשק, השיחות והמסמכים לשפות של הלקוחות שלכם, כולל כיוון הכתיבה, המונחים המקצועיים וסגנון הפנייה.
+          </p>
+        </div>
+
         {/* Flow */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}

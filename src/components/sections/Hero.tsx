@@ -245,6 +245,7 @@ export default function Hero() {
             <p className="text-xl text-slate-400 mb-1 font-medium">אנחנו בונים עבורך:</p>
             <div className="text-2xl font-bold mb-6 min-h-[2rem]">
               <TypingText />
+              <span className="locale-typing-label text-cyan-400">סוכן AI שמחובר ל-CRM שלך</span>
             </div>
 
             <p className="text-slate-400 text-lg leading-relaxed mb-6 max-w-lg">

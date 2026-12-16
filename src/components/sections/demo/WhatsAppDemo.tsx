@@ -82,7 +82,7 @@ function Bubble({ m, tail, showTime, wide }: { m: Msg; tail: boolean; showTime: 
       style={{ background: color, color: WA.text }}
     >
       <p className="whitespace-pre-wrap break-words" dir="auto">
-        {m.text}
+        <span translate={mine ? "no" : undefined}>{m.text}</span>
         {/* Room for the time at the end of the last line, as WhatsApp does. */}
         <span className={`inline-block ${mine ? "w-[62px]" : "w-[42px]"}`} aria-hidden="true" />
       </p>

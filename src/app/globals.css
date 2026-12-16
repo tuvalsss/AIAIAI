@@ -408,3 +408,10 @@ html.light .bg-black\/75 {
 /* Light hero: the cube floor stays a background texture, so text reads first. */
 html.light .cube-host { opacity: 0.62; }
 @media (min-width: 1024px) { html.light .cube-host { opacity: 0.85; } }
+
+html[dir="ltr"] [dir="rtl"] { direction: ltr; }
+html[dir="ltr"] .text-right { text-align: start; }
+html[dir="ltr"] .text-left { text-align: end; }
+html[dir="ltr"] .typing-cursor { display: none; }
+.locale-typing-label { display: none; }
+html[dir="ltr"] .locale-typing-label { display: inline; }

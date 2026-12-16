@@ -9,6 +9,7 @@ import { Phone, Menu, X, Zap, MapPin, Users, Building2, Heart, Star, CheckCircle
 import { cn } from "@/lib/utils";
 import Modal from "@/components/ui/Modal";
 import { useAbout } from "@/components/layout/AboutContext";
+import LanguagePicker from "@/components/layout/LanguagePicker";
 import ThemeToggle from "@/components/theme/ThemeToggle";
 
 const navLinks = [
@@ -168,14 +169,14 @@ export default function Navbar() {
         className={cn(
           "fixed top-0 left-0 right-0 z-50 transition-all duration-500",
           mobileOpen
-            ? "bg-white border-b border-slate-200 shadow-2xl md:bg-[#030712]/90 md:border-white/5"
+            ? "bg-white border-b border-slate-200 shadow-2xl xl:bg-[#030712]/90 xl:border-white/5"
             : scrolled
-              ? "bg-[#030712]/95 md:bg-[#030712]/90 md:backdrop-blur-xl border-b border-white/5 shadow-2xl"
+              ? "bg-[#030712]/95 xl:bg-[#030712]/90 xl:backdrop-blur-xl border-b border-white/5 shadow-2xl"
               : "bg-transparent"
         )}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 md:h-20">
+          <div className="flex items-center justify-between h-16 xl:h-20">
             {/* Logo */}
             <motion.div
               role="button"
@@ -188,15 +189,17 @@ export default function Navbar() {
             >
               <Image src="/logo.png" alt="3AI לוגו" width={48} height={48} className="rounded-xl" priority sizes="48px" />
               <div className="text-right">
-                <div className={cn("text-lg font-black leading-none tracking-wider", mobileOpen ? "text-slate-900 md:text-white" : "text-white")}>
-                  AI<span className={mobileOpen ? "text-cyan-600 md:text-cyan-400" : "text-cyan-400"}>AI</span>AI
+                <div className={cn("text-lg font-black leading-none tracking-wider", mobileOpen ? "text-slate-900 xl:text-white" : "text-white")}>
+                  AI<span className={mobileOpen ? "text-cyan-600 xl:text-cyan-400" : "text-cyan-400"}>AI</span>AI
                 </div>
-                <div className={cn("text-[10px] font-medium leading-none", mobileOpen ? "text-slate-500 md:text-slate-400" : "text-slate-400")}>סוכני AI לעסקים</div>
+                <div className={cn("text-[10px] font-medium leading-none", mobileOpen ? "text-slate-500 xl:text-slate-400" : "text-slate-400")}>סוכני AI לעסקים</div>
               </div>
             </motion.div>
 
+            <LanguagePicker />
+
             {/* Desktop Nav */}
-            <div className="hidden md:flex items-center gap-1">
+            <div className="hidden xl:flex items-center gap-1">
               {/* About link */}
               <button
                 onClick={() => setAboutOpen(true)}
@@ -216,7 +219,7 @@ export default function Navbar() {
             </div>
 
             {/* CTA + Phone */}
-            <div className="hidden md:flex items-center gap-3">
+            <div className="hidden xl:flex items-center gap-3">
               <ThemeToggle />
               <a
                 href="tel:0508699828"
@@ -235,7 +238,7 @@ export default function Navbar() {
             </div>
 
             {/* Mobile: theme + menu buttons */}
-            <div className="md:hidden flex items-center gap-1">
+            <div className="xl:hidden flex items-center gap-1">
               <ThemeToggle className={mobileOpen ? "theme-toggle-on-white" : undefined} />
               <button
                 className={cn("p-2 transition-colors", mobileOpen ? "text-slate-700 hover:text-cyan-600" : "text-slate-300 hover:text-cyan-400")}
@@ -258,7 +261,7 @@ export default function Navbar() {
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
-              className="md:hidden bg-white border-t border-slate-100 overflow-y-auto max-h-[calc(100dvh-4rem)]"
+              className="xl:hidden bg-white border-t border-slate-100 overflow-y-auto max-h-[calc(100dvh-4rem)]"
             >
               <div className="px-4 py-5 space-y-1">
                 <motion.button
