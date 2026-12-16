@@ -217,7 +217,7 @@ export default function Testimonials() {
             {additionalClients.map(({ name, url }) => (
               <li key={name}>
                 {url ? (
-                  <a href={url} target="_blank" rel="noopener noreferrer" className="inline-block rounded-sm px-1 underline decoration-current/40 underline-offset-4 hover:text-cyan-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+                  <a href={url} target="_blank" rel="noopener noreferrer" className="inline-block rounded-sm px-1 no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
                     {name}
                   </a>
                 ) : (
