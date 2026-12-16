@@ -6,8 +6,7 @@ import { useInView } from "react-intersection-observer";
 import { ArrowLeft, Check, ExternalLink, Globe2, Star } from "lucide-react";
 
 /**
- * "Our clients": real clients only. The logo row lists all of them; the cards
- * below tell, in our words, what we built for the ones with a public project.
+ * The cards describe projects in our own words.
  * To add a client's own quote, put it in `quote` (with their approval).
  */
 type Client = {
@@ -21,8 +20,31 @@ type Client = {
 const clients: Client[] = [
   { name: "RNT Games", url: "https://rntgames.com", latin: true, logo: { src: "/clients/rnt-games.webp", width: 250, height: 160 } },
   { name: "Esheg Ltd", url: "https://eshegsys.co.il", latin: true, logo: { src: "/clients/esheg.webp", width: 234, height: 160, onDark: true } },
-  { name: "אילן בר חנין" },
-  { name: "יצחקי גרופ" },
+];
+
+const clientDirectory: { name: string; url?: string }[] = [
+  { name: "רסקו", url: "https://israsgroup.co.il/אודות/" },
+  { name: "ישרס", url: "https://israsgroup.co.il/" },
+  { name: "ג.ט.י. – הגן הטכנולוגי ירושלים", url: "https://israsgroup.co.il/אודות/" },
+  { name: "עוגן נדל״ן מניב", url: "https://israsgroup.co.il/projects/פארק-עוגן-נתניה/" },
+  { name: "דיזיין סנטר", url: "https://www.dandesigncenter.co.il/" },
+  { name: "משרד עו״ד אילן בר חנין" },
+  { name: "דניאל יצחקי – קבוצת יצחקי", url: "https://itzhaki.co.il/" },
+  { name: "א.ש.י. פרשקובסקי", url: "https://www.prashkovsky.co.il/" },
+  { name: "אלון תבור", url: "https://alontavor.com/" },
+  { name: "מ.י. דביר" },
+  { name: "טרמוסינטקס אחזקות" },
+  { name: "קבוצת חבס" },
+  { name: "אמירי גן", url: "https://amireygan.com/" },
+  { name: "דלויה בניה", url: "https://delouya.co.il/" },
+  { name: "אפרים פלינר", url: "https://www.pliner.co.il/" },
+  { name: "אוסיף", url: "https://israsgroup.co.il/אודות/" },
+  { name: "יצחק אטיאס", url: "https://www.itzhak-kerem.com/" },
+  { name: "פרוטיאה בכפר", url: "https://proteahomes.co.il/kfar/" },
+  { name: "הוד מגדלי על" },
+  { name: "ח.י. בלאושטיין" },
+  { name: "זברקו", url: "https://zaberko.co.il/" },
+  { name: "פלסים", url: "https://plasim.co.il/" },
 ];
 
 type Story = {
@@ -102,7 +124,7 @@ export default function Testimonials() {
           initial={{ opacity: 0, y: 20 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ delay: 0.1 }}
-          className="flex flex-wrap items-center justify-center gap-x-10 gap-y-5 mb-16 py-6 border-y border-white/5"
+          className="flex flex-wrap items-center justify-center gap-x-10 gap-y-5 py-6 border-y border-white/5"
         >
           {clients.map((c) => {
             const content = c.logo ? (
@@ -135,6 +157,25 @@ export default function Testimonials() {
             );
           })}
         </motion.ul>
+
+        <div id="client-directory" className="mx-auto mb-12 max-w-5xl scroll-mt-28 pt-6">
+          <h3 id="client-directory-title" className="mb-3 text-center text-base font-semibold text-white">
+            לקוחות נוספים
+          </h3>
+          <ul aria-labelledby="client-directory-title" className="grid grid-cols-2 gap-x-4 gap-y-1 text-center text-sm leading-6 text-slate-300 sm:grid-cols-3 lg:grid-cols-4">
+            {clientDirectory.map(({ name, url }) => (
+              <li key={name}>
+                {url ? (
+                  <a href={url} target="_blank" rel="noopener noreferrer" className="inline-block rounded-sm px-1 underline decoration-current/40 underline-offset-4 hover:text-cyan-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+                    {name}
+                  </a>
+                ) : (
+                  <span>{name}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
 
         {/* What we built for them */}
         <div className="grid md:grid-cols-2 gap-5">
