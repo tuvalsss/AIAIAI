@@ -30,8 +30,19 @@ async function typeOut(text: string, onChunk: (t: string) => void) {
   }
 }
 
-/** Streams the live answer; if the API is down or rate-limited, the local engine answers instead. */
-export async function streamChat(payload: DemoPayload, onChunk: (text: string) => void) {
+export type ChatOutcome = { ok: true } | { ok: false; notice: string };
+
+function limitNotice(reason: string): string {
+  const lang = document.documentElement.lang;
+  const visitor = reason === "visitor";
+  if (lang === "ru") return visitor ? "Достигнут дневной лимит: 10 запросов. Попробуйте завтра." : "Демо временно ограничено. Попробуйте позже.";
+  if (lang === "fr") return visitor ? "Limite quotidienne atteinte : 10 demandes. Réessayez demain." : "Démo temporairement limitée. Réessayez plus tard.";
+  if (lang === "es") return visitor ? "Límite diario alcanzado: 10 solicitudes. Vuelve mañana." : "Demo limitada temporalmente. Inténtalo más tarde.";
+  return visitor ? "הגעת למכסה היומית של 10 שימושים ב-AI. אפשר לנסות שוב מחר או ליצור איתנו קשר." : "הדמו מוגבל כרגע. אפשר לנסות שוב מאוחר יותר או ליצור איתנו קשר.";
+}
+
+/** A quota response is shown explicitly; never hide it with a fake AI reply. */
+export async function streamChat(payload: DemoPayload, onChunk: (text: string) => void): Promise<ChatOutcome> {
   let received = false;
   try {
     const res = await fetch("/api/chat", {
@@ -39,6 +50,11 @@ export async function streamChat(payload: DemoPayload, onChunk: (text: string) =
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...payload, language: document.documentElement.lang }),
     });
+    if (res.status === 429) {
+      let reason = "site";
+      try { reason = (await res.json()).reason || reason; } catch { /* keep generic notice */ }
+      return { ok: false, notice: limitNotice(reason) };
+    }
     if (!res.ok || !res.body) throw new Error(`status ${res.status}`);
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
@@ -59,6 +75,7 @@ export async function streamChat(payload: DemoPayload, onChunk: (text: string) =
     if (payload.demo === "leads") onChunk(text);
     else await typeOut(text, onChunk);
   }
+  return { ok: true };
 }
 
 export const hhmm = (d = new Date()) => d.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit", hour12: false });
@@ -73,3 +90,4 @@ const subscribeClock = (cb: () => void) => {
 };
 /** The current time (HH:MM), kept fresh; empty on the server. */
 export const useClock = () => useSyncExternalStore(subscribeClock, () => hhmm(), () => "");
+

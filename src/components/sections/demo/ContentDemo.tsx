@@ -54,6 +54,7 @@ export default function ContentDemo() {
   const [text, setText] = useState("");
   const [time, setTime] = useState("");
   const [loading, setLoading] = useState(false);
+  const [notice, setNotice] = useState("");
   const [view, setView] = useState<"setup" | "result">("setup");
   const [copied, setCopied] = useState(false);
   const seedRef = useRef(0);
@@ -66,10 +67,12 @@ export default function ContentDemo() {
     setView("result");
     setLoading(true);
     setText("");
+    setNotice("");
     setTime(hhmm());
     setCopied(false);
     trackDemo("content");
-    await streamChat({ demo: "content", contentType: type, business: biz.trim(), seed: seedRef.current++ }, (c) => setText((t) => t + c));
+    const outcome = await streamChat({ demo: "content", contentType: type, business: biz.trim(), seed: seedRef.current++ }, (c) => setText((t) => t + c));
+    if (!outcome.ok) setNotice(outcome.notice);
     setLoading(false);
   };
 
@@ -182,7 +185,7 @@ export default function ContentDemo() {
               </div>
               <div className="p-3 min-h-[180px] bg-[#0b141a]">
                 <div className="relative max-w-[92%] w-fit rounded-[14px] rounded-br-[4px] bg-[#202c33] px-2.5 pt-1.5 pb-1 text-[14px] leading-[1.4] text-[#e9edef]">
-                  {loading && !text ? (
+                  {notice ? <p role="status" className="text-amber-200 leading-relaxed">{notice}</p> : loading && !text ? (
                     <span className="flex gap-1 py-1.5 px-1" aria-label="כותב">
                       {[0, 1, 2].map((d) => (
                         <span key={d} className="w-2 h-2 rounded-full bg-[#8696a0] animate-bounce" style={{ animationDelay: `${d * 0.15}s` }} />
@@ -243,3 +246,4 @@ export default function ContentDemo() {
     </div>
   );
 }
+
