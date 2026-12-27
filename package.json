@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/init-demo-quota.mjs --vercel-build",
     "build": "next build",
     "start": "next start",
     "lint": "eslint src"
@@ -42,3 +43,4 @@
     "zod": "^4.6.7"
   }
 }
+

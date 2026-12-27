@@ -156,7 +156,7 @@ export default function WhatsAppDemo() {
       const botId = idRef.current++;
       let botText = "";
       let started = false;
-      await streamChat({ demo: "whatsapp", messages: history }, (chunk) => {
+      const outcome = await streamChat({ demo: "whatsapp", messages: history }, (chunk) => {
         botText += chunk;
         if (!started) {
           started = true;
@@ -166,6 +166,7 @@ export default function WhatsAppDemo() {
           setMessages((prev) => prev.map((m) => (m.id === botId ? { ...m, text: botText } : m)));
         }
       });
+      if (!outcome.ok) setMessages((prev) => [...prev, { id: botId, from: "bot", text: outcome.notice, time: hhmm() }]);
       setTyping(false);
       setBusy(false);
       inputRef.current?.focus({ preventScroll: true });
@@ -315,3 +316,4 @@ export default function WhatsAppDemo() {
     </div>
   );
 }
+

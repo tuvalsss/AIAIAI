@@ -1,0 +1,23 @@
+name: Demo security regression tests
+on:
+  pull_request:
+    paths:
+      - 'src/app/api/chat/**'
+      - 'src/lib/demo-*.ts'
+      - 'src/components/sections/demo/**'
+      - 'tests/demo-security.test.mjs'
+      - '.github/workflows/demo-security.yml'
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  quota-and-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test tests/demo-security.test.mjs

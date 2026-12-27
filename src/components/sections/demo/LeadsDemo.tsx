@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { detectIndustry, leadAnalysis, type LeadResult } from "@/lib/demo-engine";
 import { trackDemo } from "@/lib/analytics";
+import { parseLeadResult } from "@/lib/demo-validation";
 import { streamChat } from "./stream";
 
 /**
@@ -70,27 +71,18 @@ async function atLeast<T>(p: Promise<T>, ms: number): Promise<T> {
   return v;
 }
 
-async function analyse(text: string): Promise<LeadResult> {
+async function analyse(text: string): Promise<{ result: LeadResult; notice?: never } | { result?: never; notice: string }> {
   let raw = "";
-  await streamChat({ demo: "leads", input: text }, (c) => {
-    raw += c;
-  });
-  try {
-    const match = raw.match(/\{[\s\S]*\}/);
-    if (match) {
-      const obj = JSON.parse(match[0]) as Partial<LeadResult>;
-      if (typeof obj.score === "number" && Array.isArray(obj.insights)) return obj as LeadResult;
-    }
-  } catch {
-    // fall through
-  }
-  return leadAnalysis(text);
+  const outcome = await streamChat({ demo: "leads", input: text }, (c) => { raw += c; });
+  if (!outcome.ok) return { notice: outcome.notice };
+  return { result: parseLeadResult(raw) ?? leadAnalysis(text) };
 }
 
 export default function LeadsDemo() {
   const [lead, setLead] = useState<Lead | null>(null);
   const [step, setStep] = useState(0);
   const [result, setResult] = useState<LeadResult | null>(null);
+  const [notice, setNotice] = useState("");
   const [composing, setComposing] = useState(false);
   const [draft, setDraft] = useState("");
   const [sent, setSent] = useState<"" | "message" | "call" | "assign">("");
@@ -100,24 +92,25 @@ export default function LeadsDemo() {
 
   // Walk the "AI is working" steps while the analysis runs.
   useEffect(() => {
-    if (!lead || result) return;
+    if (!lead || result || notice) return;
     if (step >= STEPS.length - 1) return;
     const t = setTimeout(() => setStep((s) => s + 1), 420);
     return () => clearTimeout(t);
-  }, [lead, result, step]);
+  }, [lead, result, step, notice]);
 
   const open = async (l: Lead) => {
     const run = ++runRef.current;
     setLead(l);
     setResult(null);
+    setNotice("");
     setStep(0);
     setSent("");
     setComposing(false);
     trackDemo("leads");
     const r = await atLeast(analyse(l.text), 2300);
     if (run !== runRef.current) return;
-    setResult(r);
-    setDone((d) => new Set(d).add(l.id));
+    if (r.notice) { setNotice(r.notice); return; }
+    if (r.result) { setResult(r.result); setDone((d) => new Set(d).add(l.id)); }
   };
 
   const custom = () => {
@@ -130,6 +123,7 @@ export default function LeadsDemo() {
     runRef.current++;
     setLead(null);
     setResult(null);
+    setNotice("");
   };
 
   return (
@@ -250,7 +244,7 @@ export default function LeadsDemo() {
               <p className="text-[13px] text-slate-200 leading-relaxed">״{lead.text}״</p>
             </div>
 
-            {!result ? (
+            {notice ? <p role="status" className="rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-sm text-amber-200">{notice}</p> : !result ? (
               <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/[0.04] p-3">
                 <div className="flex items-center gap-2 mb-2.5">
                   <Brain className="w-4 h-4 text-cyan-300" />
@@ -394,3 +388,4 @@ function Record({ lead, r, sent, setSent }: { lead: Lead; r: LeadResult; sent: s
     </div>
   );
 }
+
