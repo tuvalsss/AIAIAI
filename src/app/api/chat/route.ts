@@ -88,7 +88,7 @@ export async function POST(req: NextRequest) {
 
   let quota;
   try { quota = await reserveLiveDemo(req.headers); }
-  catch { return fallback(); } // Fail closed for paid AI if shared quota is missing/unavailable.
+  catch { console.warn("[demo] shared quota unavailable; using local demo"); return fallback(); }
   if (!quota.allowed) return limitedResponse(quota.retryAfter, quota.reason ?? "visitor");
 
   try {
@@ -108,10 +108,12 @@ export async function POST(req: NextRequest) {
     const raw = result.content.filter((block) => block.type === "text").map((block) => block.text).join("");
     // Do not stream unvalidated provider deltas. Reject malformed or excessive output.
     const reply = result.stop_reason === "max_tokens" ? null : validateDemoReply(body.demo, raw);
+    if (!reply) console.warn("[demo] provider response did not pass validation; using local demo");
     return reply ? streamText(reply, "live", body.demo, quota.remaining) : streamText(fallbackFor(body), "fallback", body.demo, quota.remaining);
-  } catch {
-    // Never log provider errors or visitor content with secrets/PII; no automatic retries.
-    console.warn("[demo] AI provider unavailable; using local demo");
+  } catch (error) {
+    // Only a numeric HTTP status or a known transport category, never provider detail or user content.
+    const category = error instanceof Anthropic.APIError && typeof error.status === "number" ? `HTTP ${error.status}` : error instanceof Anthropic.APIConnectionTimeoutError ? "timeout" : "transport";
+    console.warn(`[demo] AI provider unavailable (${category}); using local demo`);
     return streamText(fallbackFor(body), "fallback", body.demo, quota.remaining);
   }
 }
